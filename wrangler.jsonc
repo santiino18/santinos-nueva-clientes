@@ -1,0 +1,25 @@
+{
+  "name": "santinos-nueva-clientes",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.html"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AGENDA",
+        "class_name": "NuevaAgenda",
+        "script_name": "santinos-nueva"
+      }
+    ]
+  }
+}
