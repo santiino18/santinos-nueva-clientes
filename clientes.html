@@ -1673,6 +1673,29 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 .sai-categories{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}.sai-cat{border:1px solid #4c4f37;background:#15160e;color:#d9d9c0;border-radius:999px;padding:7px 9px;font:500 .74rem Jost,sans-serif;min-height:36px;cursor:pointer}.sai-cat[aria-pressed=true]{background:#c8ff3d;color:#14150e;font-weight:700;border-color:#c8ff3d}.sai-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;max-height:250px;overflow:auto;padding:2px 1px;scrollbar-width:thin}.sai-tool{padding:10px;min-height:50px;border-radius:10px;border:1px solid #494d30;background:#26291d;color:#f9f7e8;text-align:left;font:500 .84rem/1.25 Jost,sans-serif;cursor:pointer}.sai-tool:active{transform:scale(.97)}.sai-tool small{display:block;color:#c0d78c;font-size:.67rem;margin-top:3px}.sai-no-results{color:#dcd9c6;font-size:.82rem;grid-column:1/-1;padding:10px}.sai-params{background:#222718;border:1px solid #5a6634;border-radius:12px;padding:12px;margin:10px 0}.sai-params p{color:#d7e4a9;font-size:.83rem;margin-bottom:9px}.sai-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.sai-field{display:grid;gap:3px;font-size:.77rem;color:#e6e5d8}.sai-field input,.sai-field select{font:400 16px Jost,sans-serif;background:#10110d;color:#f6f3e8;border:1px solid #566038;border-radius:9px;padding:8px;width:100%;min-width:0;min-height:42px}.sai-field-wide{grid-column:1/-1}
 .sai-form{position:relative}.sai-input{resize:vertical;min-height:55px;max-height:140px;line-height:1.4}.sai-compose-meta{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;margin-top:4px;color:#d1d3ba}.sai-aux{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.sai-aux button,.sai-msg-actions button{border:1px solid #4f5635;border-radius:9px;background:#202416;color:#e5edc5;font:500 .75rem Jost,sans-serif;padding:8px;min-height:38px;cursor:pointer}.sai-stop{border-color:#8c6e45!important;color:#ffd19a!important}.sai-msg-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.sai-msg-actions button{font-size:.68rem;padding:4px 7px;min-height:30px}.sai-msg-actions button[aria-pressed=true]{border-color:#c8ff3d;color:#c8ff3d}.sai-facts{border:1px solid #62723b;background:#1f2815;border-radius:12px;padding:10px;margin-top:8px;white-space:normal;color:#f9fce9;min-width:0}.sai-facts summary{cursor:pointer;color:#d6ff8f;font-size:.84rem;font-weight:600;line-height:1.45}.sai-facts strong{display:block;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:1.05rem;margin:8px 0 4px}.sai-factrow{border-top:1px solid #444d2d;display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;padding:7px 0;font:400 .8rem/1.35 Jost,sans-serif;overflow-wrap:anywhere}.sai-factrow b{color:#f4ffd7;font-weight:600}.sai-factnote{display:block;font-size:.72rem;color:#cbd4ae;line-height:1.4}.sai-model-badge{font-size:.65rem;color:#c8ff3d;letter-spacing:.08em;text-transform:uppercase;display:block;margin:0 0 3px}.sai-msg.mine{max-width:92%}.sai-msg:not(.mine){max-width:100%;min-width:0}.sai-chat{max-height:min(410px,54dvh)}.sai-message-text{white-space:pre-wrap;overflow-wrap:anywhere}.sai-copy-status{font-size:.72rem;color:#c9e69c;min-height:1.1em}.sai-tool:focus-visible,.sai-cat:focus-visible,.sai-search:focus-visible,.sai-library-toggle:focus-visible,.sai-aux button:focus-visible,.sai-msg-actions button:focus-visible,.sai-mode:focus-visible,.sai-field input:focus-visible,.sai-field select:focus-visible,.sai-facts summary:focus-visible{outline:2px solid #c8ff3d;outline-offset:2px}
 @media(max-width:345px){.sai-tools{grid-template-columns:1fr}.sai-fields{grid-template-columns:1fr}.sai-input{flex-basis:100%}.sai-send{flex:1}}@media(prefers-reduced-motion:reduce){.sai-library-body{animation:none!important}.sai-tool:active{transform:none}}
+</style><style id="santino-mobile-fix">
+/* Explicitly constrain the native iOS form controls rather than hiding overflow. */
+.card,.control,.control>span,.cols,.date-field-wrap,.booking-step,.sai,.sai-field,.sai-fields,.sai-toolbar,.sai-form{min-width:0;max-width:100%}
+.control{display:flex;flex-direction:column;align-items:stretch}
+.cols,.sai-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.control input,.control select,.dark-input,.sai-field input,.sai-field select{box-sizing:border-box;display:block;min-width:0;width:100%;max-width:100%;margin-inline:0;font-size:16px}
+input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;min-inline-size:0;inline-size:100%;max-inline-size:100%;min-height:46px;text-align:left;white-space:nowrap}
+input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{min-width:0;margin:0;text-align:left}
+input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-edit{min-width:0;padding:0}
+.sai-toolbar>*,.sai-quick>*,.sai-tools>*,.sai-bottom>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.sai-quota{white-space:normal}.sai-chip,.sai-tool{white-space:normal}
+.sai-input{min-width:0;max-width:100%;box-sizing:border-box}.sai-factrow>*{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:480px){
+  .cols.date-range,.cols.booking-range,.cols.staff-hours{grid-template-columns:minmax(0,1fr)}
+  .date-range .control,.booking-range .control{margin-block:5px}
+  .sai-fields{grid-template-columns:minmax(0,1fr)}
+  .sai-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .sai-toolbar>label{grid-column:1/-1;justify-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sai-quota{margin-left:0;text-align:right}
+}
+@media(max-width:360px){.cols,.sai-fields{grid-template-columns:minmax(0,1fr)}.sai-form{display:grid;grid-template-columns:minmax(0,1fr)}.sai-send{width:100%}.sai-tools{grid-template-columns:minmax(0,1fr)}}
+</style><style id="santino-mp-style">
+.mp-choice{display:grid;gap:8px;margin:10px 0;width:100%;min-width:0}.mp-option{display:flex;gap:9px;align-items:center;min-height:52px;padding:12px;border:1px solid #55543a;border-radius:13px;background:#201d15;color:#f8f6ed;cursor:pointer}.mp-option input{accent-color:#c8ff3d;width:19px;height:19px;flex:0 0 auto}.mp-option:has(input:checked){border-color:#c8ff3d;background:#292e16}.mp-option strong{font-family:Jost,sans-serif;display:block;font-size:1rem}.mp-option small{display:block;color:#e1decf;font-size:.79rem}.mp-card{margin:20px 0;padding:17px;background:radial-gradient(ellipse at 90% 0,#303b1c,#191710 60%);border:1px solid #66703a;border-radius:18px;color:#f5f1e7;min-width:0;overflow-wrap:anywhere}.mp-card [hidden],.mp-choice[hidden],#mp-choice-wrap[hidden],#mp-email-wrap[hidden],#mp-result[hidden],#mp-test-label[hidden]{display:none!important}.mp-card h2{font-size:1.65rem;margin:.3rem 0}.mp-card p{color:#e1decf;line-height:1.5}.mp-card .mp-state{display:inline-block;color:#c8ff3d;font-weight:700;letter-spacing:.09em;font-size:.73rem;text-transform:uppercase}.mp-card .mp-detail{display:grid;gap:5px;margin:12px 0;border-top:1px solid #45482d;padding-top:12px}.mp-card .mp-detail strong{color:#c8ff3d;font-family:'Bodoni Moda',serif;font-size:1.45rem}.mp-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.mp-btn{background:#c8ff3d;color:#111307;border:0;padding:12px 15px;min-height:46px;font:700 .9rem Jost,sans-serif;text-decoration:none;border-radius:12px;cursor:pointer}.mp-secondary{background:#272818;border:1px solid #72783d;color:#e8ffc4}.mp-btn:disabled{opacity:.6}.mp-info{font-size:.78rem;color:#ddd8c5;margin-top:8px}.mp-test{background:#3f311a;color:#ffe1a0!important;border:1px solid #a27838;border-radius:9px;padding:8px;margin-top:8px}.mp-card,.mp-option{animation:mpReveal .3s ease both}@keyframes mpReveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.mp-card,.mp-option{animation:none!important}}
 </style></head>
 <body>
 <a class="saltar" href="#reservar">Ir a reservar</a>
@@ -1718,7 +1741,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
     <main>
       <!-- Paso 1: carta de servicios y selección única -->
-      <section id="servicios" aria-labelledby="titulo-servicios">
+      <section id="mp-result" class="mp-card" hidden aria-live="polite" aria-label="Estado de pago">
+<span class="mp-state" id="mp-state">VERIFICANDO PAGO</span><h2>Tu <span class="title-italic">reserva</span></h2><p id="mp-message">Consultando a Mercado Pago…</p><div class="mp-detail" id="mp-detail"></div><div class="mp-actions"><a id="mp-open" class="mp-btn shine" hidden rel="noopener">Continuar en Mercado Pago</a><button id="mp-check" class="mp-btn mp-secondary" type="button">Verificar pago</button><a class="mp-btn mp-secondary" href="#reservar">Ver agenda</a></div><p class="mp-info">No ingreses datos de tarjetas en esta web. El pago se verifica con Mercado Pago, no con el mensaje de retorno.</p></section>
+<section id="servicios" aria-labelledby="titulo-servicios">
         <div class="section-intro">
           <span class="section-kicker">1. Elegí tu servicio</span>
           <h2 class="section-title" id="titulo-servicios">Cortes <span class="title-italic">y barba</span></h2>
@@ -1920,7 +1945,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
               <input class="dark-input" id="campo-telefono" type="tel" autocomplete="tel" maxlength="28" placeholder="Ej. 341..." required />
               <p class="section-desc" style="font-size:.8rem;margin-top:8px">Tu nombre y teléfono quedan en la agenda privada de Santino’s para gestionar la solicitud. No se publican.</p>
             </div>
-            <div class="whatsapp-line-box">
+            <div class="booking-step" id="mp-choice-wrap" hidden>
+<span class="step-label">7. ¿Cómo querés pagar?</span>
+<div class="mp-choice" role="radiogroup" aria-label="Método de pago">
+<label class="mp-option"><input type="radio" name="pay-method" value="local" checked><span><strong>Pagar en el local</strong><small>Solicitá el turno y confirmalo por WhatsApp.</small></span></label>
+<label class="mp-option"><input type="radio" name="pay-method" value="mp"><span><strong>Mercado Pago</strong><small>Pagá el total del servicio en un checkout seguro.</small></span></label>
+</div><div id="mp-email-wrap" hidden><label class="step-label" for="mp-email">Correo para el pago</label><input class="dark-input" type="email" autocomplete="email" maxlength="128" id="mp-email" placeholder="tu@email.com"><p class="mp-info">Tu correo solo se envía a Mercado Pago para procesar el pago. La dirección no se guarda en la agenda.</p><p class="mp-info">Tenés 20 minutos para pagar. Si el pago se confirma después de que vence el turno, contactá al local. No se reserva otro turno automáticamente.</p></div>
+<p class="mp-test" id="mp-test-label" hidden>Modo de prueba: no hay cobros reales ni confirmación de turnos reales. Utilizá la cuenta y los medios de pago de prueba de Mercado Pago.</p>
+</div>
+<div class="whatsapp-line-box">
               WhatsApp de turnos en Rosario: +54 9 341 275-6955
             </div>
 
@@ -2068,6 +2101,42 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       const campoTelefono=document.getElementById('campo-telefono');
       const estadoAgenda=document.getElementById('estado-agenda');
       const btnReservar=document.getElementById('btn-reservar');
+      const mpEl=id=>document.getElementById(id);
+      let mpLookup="",mpPoll=null,mpPolling=0;
+      const mpSelected=()=>document.querySelector('input[name="pay-method"]:checked')?.value==="mp"&&!!datosAgenda?.payments?.enabled;
+      function mpUpdateChoice(){
+        const info=datosAgenda?.payments,visible=!!info?.enabled;
+        mpEl("mp-choice-wrap").hidden=!visible;mpEl("mp-test-label").hidden=info?.mode!=="test";
+        if(!visible){document.querySelector('input[name="pay-method"][value="local"]').checked=true}
+        mpEl("mp-email-wrap").hidden=!mpSelected();
+        btnReservar.querySelector("span").textContent=mpSelected()?(info.mode==="test"?"Simular pago":"Pagar"):"Reservar";
+      }
+      function mpSafeLink(v){try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&/(^|\.)mercadopago\.com(?:\.ar)?$/i.test(u.hostname)&&u.pathname.startsWith("/checkout/")?u.href:null}catch{return null}}
+      function mpShow(r,scroll=false){
+        mpEl("mp-result").hidden=false;const q=mpEl("mp-detail");q.replaceChildren();
+        const labels={paid:["PAGO CONFIRMADO","¡Listo! Tu pago fue acreditado y el turno quedó confirmado."],test_paid:["PRUEBA APROBADA","La simulación salió bien. No se cobró dinero real ni se confirmó un turno real."],checkout:["PAGO PENDIENTE","Completá el pago en Mercado Pago. Tu horario está reservado temporalmente."],creating:["VERIFICANDO","Todavía no pudimos verificar la creación del pago. No generes otro turno; reintentá con los mismos datos."],processing:["PAGO EN REVISIÓN","Mercado Pago todavía no confirmó el cobro. Volvé a verificar."],review:["REVISIÓN NECESARIA","Contactá al local. No vuelvas a pagar hasta resolver este intento."],expired:["PLAZO VENCIDO","Si ya pagaste, verificá el estado y contactá al local antes de reservar otra vez."],failed:["PAGO RECHAZADO","No se confirmó ningún cobro. Podés elegir otro turno."],cancelled:["PAGO CANCELADO","La reserva no quedó confirmada."],refunded:["PAGO REEMBOLSADO","Mercado Pago registra una devolución. Consultá al local por el turno."],charged_back:["PAGO REVERTIDO","Contactá al local para resolver el estado."]};
+        const l=labels[r.payment]||["VERIFICANDO PAGO","Consultando a Mercado Pago…"];mpEl("mp-state").textContent=l[0];mpEl("mp-message").textContent=l[1];
+        if(r.service){const name=document.createElement("span");name.textContent=r.service+" · "+(r.day||"")+" · "+(typeof r.start==="number"?aHora(r.start):"");q.appendChild(name);const price=document.createElement("strong");price.textContent="$ "+Number(r.amount||0).toLocaleString("es-AR")+" ARS";q.appendChild(price)}
+        const ref=document.createElement("span");if(r.reference){ref.textContent="Referencia: "+r.reference;q.appendChild(ref)}
+        const link=mpSafeLink(r.checkout);mpEl("mp-open").hidden=!link;if(link)mpEl("mp-open").href=link;else mpEl("mp-open").removeAttribute("href");
+        if(r.lookup&&/^[a-f0-9]{64}$/.test(r.lookup)){mpLookup=r.lookup;try{sessionStorage.setItem("santino-mp-lookup",mpLookup)}catch{}}
+        if(scroll)mpEl("mp-result").scrollIntoView({behavior:"smooth",block:"start"});
+      }
+      async function mpCheck(scroll=false){
+        if(!mpLookup||mpPolling)return;mpPolling=1;mpEl("mp-check").disabled=true;
+        try{const r=await api("/api/mp/status",{lookup:mpLookup});mpShow(r,scroll);if(!["checkout","creating","processing"].includes(r.payment)){clearInterval(mpPoll);mpPoll=null;try{sessionStorage.removeItem("santino-mp-lookup")}catch{}}}
+        catch(e){mpEl("mp-result").hidden=false;mpEl("mp-message").textContent=e.message||"No se pudo verificar el pago; reintentá."}
+        finally{mpPolling=0;mpEl("mp-check").disabled=false}
+      }
+      function mpResume(){
+        const u=new URL(location.href),v=u.searchParams.get("payment");let stored="";try{stored=sessionStorage.getItem("santino-mp-lookup")||""}catch{}
+        const t=v||stored;if(!t||!(/^[a-f0-9]{64}$/.test(t)))return;mpLookup=t;mpEl("mp-result").hidden=false;
+        if(v){u.searchParams.delete("payment");["order_id","status","payment_id","collection_status","external_reference"].forEach(k=>u.searchParams.delete(k));history.replaceState(null,"",u.href)}
+        mpCheck(true);let n=0;mpPoll=setInterval(()=>{if(++n>6){clearInterval(mpPoll);mpPoll=null}else mpCheck(false)},7000)
+      }
+      document.querySelectorAll('input[name="pay-method"]').forEach(e=>e.addEventListener("change",()=>{retryRequest=null;mpUpdateChoice()}));
+      mpEl("mp-check").addEventListener("click",()=>mpCheck(false));
+
       function llave(fecha){return campoBarbero.value+'|'+servicioSeleccionado+'|'+(fecha?formatearISO(fecha):'')}
       function horasDisponibles(fecha){return llave(fecha)===llaveHoras?horasRemotas:[]}
       async function api(path,body){
@@ -2093,7 +2162,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           if(location.protocol!=='https:')throw new Error('Abrí la dirección web publicada.');
           const snapshot=await api('/api/public');if(seq!==equipoSeq)return;
           const sig=JSON.stringify(snapshot.barbers),anterior=campoBarbero.value,changed=sig!==lastTeam;
-          datosAgenda=snapshot;lastTeam=sig;lastPublic=Date.now();
+          datosAgenda=snapshot;lastTeam=sig;lastPublic=Date.now();mpUpdateChoice();
           if(changed||!silent){
             campoBarbero.replaceChildren();
             let placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=snapshot.barbers.length?'Elegí tu barbero':'El equipo todavía no está habilitado';campoBarbero.appendChild(placeholder);
@@ -2591,8 +2660,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if(!nombre||!telefono){mostrarError('Ingresá tu nombre y teléfono.');return;}
         enviando=true;btnReservar.disabled=true;
         try{
-          const payload={barber:campoBarbero.value,service:servicioSeleccionado,day:formatearISO(fecha),start:aMin(horaSeleccionada),customer:nombre,phone:telefono};
-          const signature=JSON.stringify(payload);if(!retryRequest||retryRequest.signature!==signature)retryRequest={signature,id:crypto.randomUUID()};
+          const online=mpSelected(),email=mpEl("mp-email").value.trim();
+          if(online&&(!email||!mpEl("mp-email").checkValidity())){mostrarError("Ingresá un correo electrónico válido para Mercado Pago.");return}
+          const payload={barber:campoBarbero.value,service:servicioSeleccionado,day:formatearISO(fecha),start:aMin(horaSeleccionada),customer:nombre,phone:telefono,...(online?{email}:{})};
+          const signature=JSON.stringify({...payload,metodo:online?'mp':'local'});if(!retryRequest||retryRequest.signature!==signature)retryRequest={signature,id:crypto.randomUUID()};
+          if(online){
+            const r=await api('/api/mp/start',{...payload,request_id:retryRequest.id});
+            mpShow(r,true);const link=mpSafeLink(r.checkout);
+            if(link){retryRequest=null;location.assign(link);return}
+            if(r.payment!=="creating")retryRequest=null;
+            if(r.message)mpEl("mp-message").textContent=r.message;
+            return;
+          }
           const r=await api('/api/request',{...payload,request_id:retryRequest.id});retryRequest=null;
           const lineas=['¡Hola, Santino’s! Envié esta solicitud de turno:','• Referencia: '+r.reference,'• Barbero: '+r.barber,'• Servicio: '+r.service+' ($ '+r.price.toLocaleString('es-AR')+')','• Día: '+r.day.split('-').reverse().join('/'),'• Hora: '+aHora(r.start)+' hs','• Duración: '+r.min+' min','• Nombre: '+nombre,'','¿Me confirman la solicitud? ¡Gracias!'];
           const mensaje=lineas.join('\n');
@@ -2660,7 +2739,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         seleccionarServicio(inicial ? inicial.value : 'corte', false);
       }
       // Solo se habilita la reserva cuando se inicializó correctamente el formulario.
-      cargarEquipo();
+      cargarEquipo();mpResume();
     })();
   </script>
 <script id="extras-js">
