@@ -1953,7 +1953,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
             <a id="mp-cal-google" class="mp-cal-link" href="#" target="_blank" rel="noopener">Google Calendar</a>
           </div>
           <button id="mp-cancel-btn" class="mp-btn mp-danger" type="button" hidden>Cancelar reserva</button>
-          <a id="mp-wa-btn" class="mp-btn mp-secondary" href="https://wa.me/5493412756955" target="_blank" rel="noopener" hidden>Consultar por WhatsApp</a>
+          <a id="mp-wa-btn" class="mp-btn mp-secondary" href="https://wa.me/5493416806705" target="_blank" rel="noopener" hidden>Consultar por WhatsApp</a>
           <button id="mp-new-btn" class="mp-btn mp-ghost" type="button" hidden>Volver a reservar</button>
         </div>
         <p class="mp-feedback" id="mp-feedback" role="status" aria-live="polite"></p>
@@ -2331,7 +2331,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
       const mpEl=id=>document.getElementById(id);
       const MP_STORE_KEY="santino-reserva-v2",MP_DRAFT_KEY="santino-mp-draft",MP_LEGACY_KEY="santino-mp-lookup";
       const MP_MAPS_URL="https://www.google.com/maps/search/?api=1&query=Av.+Pellegrini+1648%2C+Rosario";
-      const MP_WA_PHONE="5493412756955";
+      const MP_WA_PHONE="5493416806705";
       const MP_REASONS={
         insufficient_amount:"Tu tarjeta o cuenta no tiene fondos suficientes. Probá con otro medio de pago.",
         bad_filled_card_data:"Algunos datos de la tarjeta no coincidieron. Revisalos y volvé a intentar.",
@@ -2548,7 +2548,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
             const cal=mpCalendarLinks(r);
             if(cal){mpEl("mp-cal-google").href=cal.google;mpEl("mp-cal-apple").href=cal.apple}
             newBtn.hidden=false;newBtn.textContent="Hacer otra reserva";
-            footEl.textContent="Av. Pellegrini 1648, Rosario · Consultas por WhatsApp al +54 9 341 275-6955.";
+            footEl.textContent="Av. Pellegrini 1648, Rosario · Consultas por WhatsApp al +54 9 341 680-6705.";
           }
         }else if(phase==="rejected"){
           stateEl.textContent="PAGO RECHAZADO";
@@ -2576,7 +2576,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
           mpRenderTicket(r);
           waBtn.hidden=false;
           newBtn.hidden=false;newBtn.textContent="Volver a reservar";
-          footEl.textContent="Consultas: +54 9 341 275-6955.";
+          footEl.textContent="Consultas: +54 9 341 680-6705.";
         }else if(phase==="review"){
           stateEl.textContent="REVISIÓN NECESARIA";
           titleEl.textContent="Estamos revisando tu reserva";
