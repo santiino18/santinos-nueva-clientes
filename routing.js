@@ -3,7 +3,7 @@ import {serveAsset} from "./assets.js";
 const rules={
  owner:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live","/api/calendar.ics"],POST:["/api/login","/api/logout","/api/book","/api/staff","/api/appointment","/api/attendance","/api/ai","/api/mp/webhook","/api/mp/check"]},
  staff:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live"],POST:["/api/login","/api/logout","/api/book","/api/appointment","/api/attendance","/api/ai"]},
- client:{GET:["/api/public","/api/slots","/api/live","/api/calendar.ics"],POST:["/api/request","/api/ai","/api/mp/start","/api/mp/status","/api/mp/cancel","/api/booking"]}
+ client:{GET:["/api/reviews","/api/public","/api/slots","/api/live","/api/calendar.ics"],POST:["/api/reviews/submit","/api/request","/api/ai","/api/mp/start","/api/mp/status","/api/mp/cancel","/api/booking"]}
 };
 export const allowedRoute=(site,path,method)=>Boolean(rules[site]?.[method]?.includes(path));
 export const scopeHeader="x-santino-internal-site";
@@ -21,6 +21,14 @@ export async function serve(req,env,site,html){
       if(u.pathname!=="/api/mp/webhook"&&req.headers.get("origin")!==u.origin)return json({error:"Origen no permitido."},403);
       if(req.method==="POST"&&!req.headers.get("content-type")?.startsWith("application/json"))return json({error:"Formato incorrecto."},415);
       if(Number(req.headers.get("content-length")||0)>20000)return json({error:"Solicitud demasiado grande."},413);
+    }
+    if(site==="client"&&(u.pathname==="/api/reviews"||u.pathname==="/api/reviews/submit")){
+      try{
+        const stub=env.REVIEWS.get(env.REVIEWS.idFromName("santino-reviews-v1"));
+        if(req.method==="GET")return await stub.fetch(new Request("https://reviews.internal/public?page="+encodeURIComponent(u.searchParams.get("page")||"1")));
+        const body=await req.text();if(body.length>4000)return json({error:"Solicitud demasiado grande."},413);
+        return await stub.fetch(new Request("https://reviews.internal/submit",{method:"POST",headers:{"Content-Type":"application/json","cf-connecting-ip":req.headers.get("cf-connecting-ip")||"unknown"},body}));
+      }catch{return json({error:"Opiniones temporalmente no disponibles."},503)}
     }
     const headers=new Headers(req.headers);headers.set(scopeHeader,site);
     // Each private login scope is checked again inside the Durable Object.

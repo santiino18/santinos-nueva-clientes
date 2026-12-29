@@ -23,6 +23,11 @@
         "name": "AGENDA",
         "class_name": "NuevaAgenda",
         "script_name": "santinos-nueva"
+      },
+      {
+        "name": "REVIEWS",
+        "class_name": "SantinoReviews",
+        "script_name": "santinos-nueva"
       }
     ]
   }

@@ -1,0 +1,159 @@
+<style id="santino-reviews-style">
+#opiniones{--rv-lime:#c8ff3d;--rv-white:#f5f2eb;--rv-muted:#b8bdb0;--rv-line:#39452b;color:var(--rv-white);margin:38px 0 24px;scroll-margin-top:80px;min-width:0}
+#opiniones *{box-sizing:border-box}#opiniones [hidden]{display:none!important}
+#opiniones .rv-frame{position:relative;overflow:hidden;border:1px solid var(--rv-line);border-radius:22px;background:radial-gradient(ellipse at 0% 0%,#2b3c14 0%,transparent 42%),#141610;padding:clamp(16px,4vw,28px)}
+#opiniones .rv-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 20px}
+#opiniones .rv-badge{font:700 .73rem Jost,sans-serif;color:var(--rv-lime);letter-spacing:.12em;text-transform:uppercase}
+#opiniones .rv-brand{width:42px;height:42px;border-radius:50%;border:1px solid var(--rv-line)}
+#opiniones .rv-heading{margin:0;color:var(--rv-white);font-size:clamp(1.6rem,6vw,2.65rem);line-height:1.05}
+#opiniones .rv-heading em{color:var(--rv-lime);font-style:normal}
+#opiniones .rv-desc{color:var(--rv-muted);line-height:1.5;margin:10px 0 18px}
+#opiniones .rv-summary{display:grid;grid-template-columns:1fr 1.25fr;gap:18px;border-top:1px solid var(--rv-line);border-bottom:1px solid var(--rv-line);padding:20px 0;align-items:center}
+#opiniones .rv-score{font-size:clamp(2.1rem,8vw,3.5rem);font-weight:800;line-height:1;color:var(--rv-lime);display:block}
+#opiniones .rv-stars{position:relative;display:inline-block;font-size:1.45rem;letter-spacing:.07em;color:#59604e;line-height:1.3;white-space:nowrap}
+#opiniones .rv-stars::before{content:"★★★★★";position:absolute;overflow:hidden;width:var(--rv-fill,0%);color:var(--rv-lime);top:0;left:0}
+#opiniones .rv-small{font-size:.85rem;color:var(--rv-muted);line-height:1.4}
+#opiniones .rv-dist{display:grid;gap:5px;font-size:.73rem;color:var(--rv-muted)}
+#opiniones .rv-row{display:grid;grid-template-columns:28px 1fr 24px;align-items:center;gap:6px}
+#opiniones .rv-bar{height:5px;background:#454a3e;border-radius:8px;overflow:hidden}#opiniones .rv-bar i{height:100%;background:var(--rv-lime);display:block;width:var(--rv-width,0%);border-radius:8px}
+#opiniones .rv-cards{display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:15px 0}
+#opiniones .rv-card{padding:15px 14px;background:#1b2016;border:1px solid var(--rv-line);border-radius:13px;min-width:0;overflow-wrap:anywhere;animation:rv-in .28s ease both}
+#opiniones .rv-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#opiniones .rv-card p{white-space:pre-wrap;margin:10px 0;line-height:1.55}
+#opiniones .rv-card .rv-stars{font-size:1rem}
+#opiniones .rv-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+#opiniones .rv-button{border:1px solid var(--rv-line);background:#20261a;border-radius:11px;color:var(--rv-white);min-height:44px;padding:10px 16px;font:700 .92rem Jost,sans-serif;cursor:pointer;text-decoration:none}
+#opiniones .rv-primary{background:var(--rv-lime);color:#141610;border-color:var(--rv-lime)}
+#opiniones .rv-button:disabled{opacity:.55;cursor:not-allowed}
+#opiniones .rv-button:focus-visible,#opiniones input:focus-visible,#opiniones textarea:focus-visible,#opiniones summary:focus-visible{outline:2px solid var(--rv-lime);outline-offset:3px}
+#opiniones details{border-top:1px solid var(--rv-line);padding-top:12px}
+#opiniones summary{color:var(--rv-lime);min-height:44px;cursor:pointer;font-weight:700;display:flex;align-items:center}
+#opiniones .rv-form{display:grid;gap:13px;margin-top:8px}
+#opiniones .rv-form input:not([type=radio]),#opiniones textarea{width:100%;font:inherit;color:var(--rv-white);background:#121510;border:1px solid #5b6a4b;border-radius:9px;padding:12px;min-height:44px}
+#opiniones .rv-form label:not(.rv-rating){display:grid;gap:5px;font-size:.9rem;color:var(--rv-white)}
+#opiniones .rv-form textarea{resize:vertical;min-height:95px}
+#opiniones fieldset{border:0;padding:0;margin:0;min-width:0}#opiniones legend{font-weight:700;color:var(--rv-white);margin-bottom:9px}
+#opiniones .rv-rating-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#opiniones .rv-rating{position:relative;cursor:pointer;min-height:44px;border:1px solid #5b6a4b;border-radius:8px;display:grid;place-items:center;transition:background .15s}
+#opiniones .rv-rating input{opacity:0;position:absolute;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+#opiniones .rv-rating:has(input:checked){background:var(--rv-lime);color:#141610;border-color:var(--rv-lime)}
+#opiniones .rv-rating:has(input:focus-visible){outline:2px solid var(--rv-lime);outline-offset:2px}
+#opiniones .rv-notice{padding:13px;border:1px solid var(--rv-line);border-radius:9px;background:#22281a;line-height:1.45;overflow-wrap:anywhere}
+#opiniones .rv-success{color:var(--rv-lime);animation:rv-in .25s ease both}
+@keyframes rv-in{from{opacity:.4;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:340px){#opiniones .rv-summary{grid-template-columns:1fr}#opiniones .rv-rating-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#opiniones *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<section id="opiniones" aria-labelledby="rv-title">
+  <div class="rv-frame">
+    <div class="rv-topline"><span class="rv-badge">Santino’s / La voz del cliente</span><img class="rv-brand" src="/assets/logo.jpg" alt="" width="42" height="42" loading="lazy"></div>
+    <h2 id="rv-title" class="rv-heading">Opiniones <em>reales.</em></h2>
+    <p class="rv-desc">Cada corte tiene su historia. Solo publicamos opiniones vinculadas a una visita realizada.</p>
+    <div id="rv-summary" class="rv-summary" hidden>
+      <div><strong class="rv-score" id="rv-score">—</strong><span id="rv-avg-stars" class="rv-stars" aria-hidden="true">★★★★★</span><p id="rv-count" class="rv-small"></p></div>
+      <div id="rv-dist" class="rv-dist" aria-label="Distribución de puntuaciones"></div>
+    </div>
+    <p id="rv-status" class="rv-notice" role="status" aria-live="polite">Cargando opiniones…</p>
+    <div id="rv-cards" class="rv-cards"></div>
+    <div id="rv-page" class="rv-actions" hidden>
+      <button type="button" class="rv-button" id="rv-prev" disabled>Anterior</button><button type="button" class="rv-button" id="rv-next" disabled>Siguiente</button>
+    </div>
+    <button type="button" id="rv-retry" class="rv-button" hidden>Reintentar</button>
+    <details id="rv-details">
+      <summary>Dejá tu opinión</summary>
+      <p class="rv-small">Después de tu visita, pedinos tu enlace de opinión. Es personal, vence a los 14 días y se usa una sola vez. No compartas teléfonos, correos, nombres completos ni otros datos privados.</p>
+      <form id="rv-form" class="rv-form">
+        <label id="rv-code-label"><span>Enlace o código de opinión</span><input id="rv-code" autocomplete="off" spellcheck="false" maxlength="220" placeholder="Pegá el enlace recibido"></label>
+        <fieldset><legend>¿Cómo fue tu experiencia? (1 a 5)</legend>
+          <div class="rv-rating-grid" id="rv-ratings"></div>
+          <span id="rv-choice-stars" class="rv-stars" aria-hidden="true">★★★★★</span><span id="rv-choice-label" class="rv-small" aria-live="polite"></span>
+        </fieldset>
+        <label><span>Nombre público o alias (opcional)</span><input id="rv-name" autocomplete="off" maxlength="32" placeholder="Tu nombre o apodo"></label>
+        <label><span>Tu comentario (2–600 caracteres)</span><textarea id="rv-comment" required minlength="2" maxlength="600" placeholder="Contanos cómo salió tu corte…"></textarea></label>
+        <button type="submit" id="rv-send" class="rv-button rv-primary">Publicar opinión</button>
+        <p id="rv-form-status" role="status" aria-live="polite" class="rv-notice" hidden></p>
+      </form>
+    </details>
+  </div>
+</section>
+<script id="santino-reviews-js">
+(()=>{
+"use strict";
+const root=document.getElementById("opiniones");if(!root)return;
+const el=id=>document.getElementById(id),node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
+const status=el("rv-status"),formStatus=el("rv-form-status"),reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const format=n=>Number(n).toLocaleString("es-AR",{maximumFractionDigits:2});
+const tokenOK=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+let page=1,loadBusy=false,sendBusy=false,invitation="";
+const hashToken=location.hash.startsWith("#opinar=")?location.hash.slice(8):"";
+function parseCode(input){
+  const t=input.trim();if(tokenOK(t))return t;
+  try{const u=new URL(t);if(u.origin===location.origin&&u.hash.startsWith("#opinar=")&&tokenOK(u.hash.slice(8)))return u.hash.slice(8)}catch{}
+  return "";
+}
+if(tokenOK(hashToken)){document.documentElement.dataset.santinoReviewInvite="1";invitation=hashToken;el("rv-code-label").hidden=true;el("rv-details").open=true;
+  try{history.replaceState(history.state,"",location.pathname+location.search)}catch{}
+  window.addEventListener("load",()=>root.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}),{once:true});
+}
+function stars(n,value){n.style.setProperty("--rv-fill",Math.max(0,Math.min(100,Number(value)*20))+"%")}
+function draw(r){
+  const card=node("article");card.className="rv-card";
+  const head=node("div");head.className="rv-card-head";
+  const title=node("strong",r.name||"Cliente verificado"),s=node("span","★★★★★");s.className="rv-stars";s.setAttribute("aria-label",format(r.rating)+" de 5 estrellas");stars(s,r.rating);
+  head.append(title,s);const badge=node("span","✓ Visita verificada");badge.className="rv-small";
+  card.append(head,badge,node("p",r.comment));return card;
+}
+function msg(text){status.textContent=text;status.hidden=!text}
+function feedback(text,ok=false){formStatus.textContent=text;formStatus.hidden=false;formStatus.classList.toggle("rv-success",ok)}
+function setDistribution(v){
+  const dist=el("rv-dist");dist.replaceChildren();
+  for(const bucket of v.distribution){
+    const row=node("div");row.className="rv-row";
+    const label=node("span",format(bucket.rating)+"★"),bar=node("span"),fill=node("i"),count=node("span",String(bucket.count));
+    bar.className="rv-bar";bar.setAttribute("aria-hidden","true");fill.style.setProperty("--rv-width",(v.count?bucket.count/v.count*100:0)+"%");bar.append(fill);row.append(label,bar,count);dist.append(row);
+  }
+}
+async function call(path,p){
+  const r=await fetch(path,{method:p===undefined?"GET":"POST",headers:p===undefined?{}:{"Content-Type":"application/json"},body:p===undefined?undefined:JSON.stringify(p),cache:"no-store",credentials:"same-origin"});
+  let v;try{v=await r.json()}catch{throw Error("Opiniones temporalmente no disponibles.")}
+  if(!r.ok)throw Error(v.error||"Opiniones temporalmente no disponibles.");
+  return v;
+}
+async function load(n=1){
+  if(loadBusy)return;loadBusy=true;msg("Cargando opiniones…");el("rv-retry").hidden=true;
+  el("rv-prev").disabled=el("rv-next").disabled=true;
+  try{
+    const v=await call("/api/reviews?page="+n);page=v.page;el("rv-cards").replaceChildren();
+    el("rv-summary").hidden=false;el("rv-score").textContent=v.average===null?"—":format(v.average);
+    stars(el("rv-avg-stars"),v.average||0);el("rv-count").textContent=v.count===1?"1 opinión verificada":v.count+" opiniones verificadas";setDistribution(v);
+    for(const r of v.items)el("rv-cards").append(draw(r));
+    msg(v.items.length?"":"Todavía no hay opiniones. Si ya nos visitaste, podés ser el primero en compartir tu experiencia.");
+    el("rv-page").hidden=page===1&&!v.hasMore;el("rv-prev").disabled=page<=1;el("rv-next").disabled=!v.hasMore;
+  }catch(e){msg("No pudimos cargar las opiniones. Podés reservar con normalidad.");el("rv-retry").hidden=false}
+  finally{loadBusy=false}
+}
+for(let i=2;i<=10;i++){
+  const label=node("label");label.className="rv-rating";const input=node("input");input.type="radio";input.name="rv-rating";input.value=String(i/2);input.required=true;
+  input.setAttribute("aria-label",format(i/2)+" de 5 estrellas");
+  const text=node("span",format(i/2));text.setAttribute("aria-hidden","true");label.append(input,text);el("rv-ratings").append(label);
+  input.addEventListener("change",()=>{stars(el("rv-choice-stars"),i/2);el("rv-choice-label").textContent=format(i/2)+" de 5"});
+}
+el("rv-form").addEventListener("submit",async e=>{
+  e.preventDefault();if(sendBusy)return;
+  const code=invitation||parseCode(el("rv-code").value);
+  if(!code){feedback("Pegá el enlace o código de opinión que recibiste.");return}
+  const rating=Number(root.querySelector('input[name="rv-rating"]:checked')?.value);
+  if(!rating){feedback("Elegí una puntuación.");return}
+  sendBusy=true;el("rv-send").disabled=true;feedback("Publicando tu opinión…");
+  try{
+    await call("/api/reviews/submit",{token:code,rating,name:el("rv-name").value,comment:el("rv-comment").value});
+    feedback("¡Gracias por tu opinión! Tu experiencia ya forma parte de Santino’s.",true);
+    invitation="";el("rv-form").reset();el("rv-code-label").hidden=false;stars(el("rv-choice-stars"),0);el("rv-choice-label").textContent="";
+    await load(1);
+  }catch(e){feedback(e.message||"No pudimos publicar tu opinión.")}
+  finally{sendBusy=false;el("rv-send").disabled=false}
+});
+el("rv-retry").addEventListener("click",()=>load(page));el("rv-prev").addEventListener("click",()=>load(page-1));el("rv-next").addEventListener("click",()=>load(page+1));
+load();
+})();
+</script>
