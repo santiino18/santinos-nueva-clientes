@@ -5,16 +5,7 @@ export function holidayClientUI(html){
  let out=html;
  const patch=(a,b)=>{if(out.indexOf(a)<0||out.indexOf(a)!==out.lastIndexOf(a))throw Error('Holiday UI marker mismatch');out=out.replace(a,()=>b)};
  try{
-  patch('<input class="dark-input date-input" type="date" id="campo-dia" name="dia" required />','<input class="dark-input date-input" type="date" id="campo-dia" name="dia" aria-describedby="closure-selected" required />');
-  patch('            <!-- 3. Hora -->',`            <div class="closure-calendar" id="closure-calendar">
-              <p id="closure-selected" class="closure-selected" role="status" aria-live="polite" hidden></p>
-              <details id="closure-details" hidden>
-                <summary>Feriados y próximos cierres</summary>
-                <p>En los feriados, festividades y el día siguiente a cada uno, Santino’s permanece cerrado.</p>
-                <ul id="closure-list"></ul>
-              </details>
-            </div>
-            <!-- 3. Hora -->`);
+  patch('<input class="dark-input date-input" type="date" id="campo-dia" name="dia" required />','<select class="dark-input date-input" id="campo-dia" name="dia" required disabled><option value="">Cargando fechas…</option></select>');
   patch('      function esDiaAbierto(fecha) {\n        const dia = fecha.getDay();\n        return dia >= 2 && dia <= 6;\n      }',`      function closureReason(fecha){
         if(!fecha)return "";
         const iso=formatearISO(fecha);
@@ -23,43 +14,41 @@ export function holidayClientUI(html){
       }
       function esDiaAbierto(fecha) {
         if(!fecha||closureReason(fecha))return false;
+        const iso=formatearISO(fecha);
+        if(datosAgenda&&(iso<datosAgenda.today||iso>datosAgenda.maxDate))return false;
         const dia=fecha.getDay();
         return dia>=2&&dia<=6;
       }
-      function closedDayMessage(fecha){
-        const reason=closureReason(fecha);
-        return reason?"Cerrado: "+reason+". Elegí otro día disponible.":"Los domingos y lunes Santino’s permanece cerrado. Elegí otro día disponible.";
-      }
-      function syncClosureCalendar(autoSelect=false){
-        const rows=Array.isArray(datosAgenda?.closures)?datosAgenda.closures.filter(c=>c&&typeof c.day==="string"&&typeof c.reason==="string"&&c.day>=datosAgenda.today&&c.day<=datosAgenda.maxDate).sort((a,b)=>a.day.localeCompare(b.day)):[];
-        const details=document.getElementById("closure-details"),list=document.getElementById("closure-list");
-        const days=obtenerProximosDiasAbiertos(3);
-        if(autoSelect&&!campoDia.dataset.userChanged&&days.length&&(!campoDia.value||!esDiaAbierto(parsearISO(campoDia.value)))){
-          campoDia.value=formatearISO(days[0]);ultimaFechaProcesada=campoDia.value;
-        }
-        renderizarPildorasDias(days);
-        sincronizarPildorasDias();
-        details.hidden=rows.length===0;
-        const items=rows.map(c=>{
-          const li=document.createElement("li"),date=parsearISO(c.day);
-          const strong=document.createElement("strong");
-          strong.textContent=date?formatearFechaLarga(date):c.day;
-          li.append(strong,document.createTextNode(": "+c.reason));
-          return li;
+      function closedDayMessage(){return "Elegí una fecha disponible."}
+      function syncClosureCalendar(){
+        const days=datosAgenda?obtenerProximosDiasAbiertos(370):[];
+        const selected=campoDia.value;
+        const options=days.map(date=>{
+          const option=document.createElement("option");
+          option.value=formatearISO(date);
+          option.textContent=formatearFechaLarga(date)+" de "+date.getFullYear();
+          return option;
         });
-        list.replaceChildren(...items);
-      }
-      function showSelectedClosure(fecha){
-        const reason=closureReason(fecha),el=document.getElementById("closure-selected");
-        el.hidden=!reason;el.textContent=reason?closedDayMessage(fecha):"";
-        if(reason)campoDia.setAttribute("aria-invalid","true");else campoDia.removeAttribute("aria-invalid");
+        if(!options.length){
+          const option=document.createElement("option");
+          option.value="";
+          option.textContent=datosAgenda?"No hay fechas disponibles":"Cargando fechas…";
+          options.push(option);
+        }
+        campoDia.replaceChildren(...options);
+        campoDia.disabled=!days.length;
+        campoDia.value=options.some(o=>o.value===selected)?selected:options[0].value;
+        if(campoDia.value!==selected)horaSeleccionada="";
+        ultimaFechaProcesada=campoDia.value;
+        renderizarPildorasDias(days.slice(0,3));
+        sincronizarPildorasDias();
       }
       function registerServerClosure(fecha,reason){
         if(!fecha||typeof reason!=="string"||!reason||!datosAgenda)return false;
         const day=formatearISO(fecha);
         const entries=Array.isArray(datosAgenda.closures)?datosAgenda.closures:[];
         if(!entries.some(x=>x.day===day)){
-          datosAgenda.closures=[...entries,{day,reason}];syncClosureCalendar(false);
+          datosAgenda.closures=[...entries,{day,reason}];syncClosureCalendar();
         }
         return true;
       }`);
@@ -67,34 +56,29 @@ export function holidayClientUI(html){
   patch('        const ahora = new Date();\n        const cursor = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());','        const cursor=obtenerBaseHoy();\n        const max=parsearISO(datosAgenda?.maxDate);let guard=0;');
   patch('        while (resultado.length < cantidad) {','        while(resultado.length<cantidad&&guard++<370&&(!max||cursor<=max)){');
   patch("          barraFechaHora.textContent = 'Elegí un día de mar a sáb';","          barraFechaHora.textContent = cierreBarra(fecha);");
-  patch('      function actualizarBarraInferior() {','      function cierreBarra(fecha){return closureReason(fecha)?"Cerrado · Elegí otro día":"Elegí un día de mar a sáb"}\n      function actualizarBarraInferior() {');
-  patch("            retryRequest=null;campoDia.value = iso;","            retryRequest=null;campoDia.dataset.userChanged='1';campoDia.value = iso;");
-  patch("        retryRequest=null;ultimaFechaProcesada = campoDia.value;","        retryRequest=null;campoDia.dataset.userChanged='1';ultimaFechaProcesada = campoDia.value;");
+  patch('      function actualizarBarraInferior() {','      function cierreBarra(fecha){return "Elegí una fecha disponible"}\n      function actualizarBarraInferior() {');
   patch('      async function renderizarGrillaHoras(fecha, prefetched) {\n        const actual=++consulta, anterior=horaSeleccionada;',`      async function renderizarGrillaHoras(fecha, prefetched) {
         const actual=++consulta, anterior=horaSeleccionada;
-        showSelectedClosure(fecha);
         btnReservar.disabled=enviando||!navigator.onLine||!datosAgenda?.barbers?.length||(!esDiaAbierto(fecha)&&!retryRequest);`);
   patch("          aviso.textContent =\n            'Los domingos y lunes Santino’s permanece cerrado. Elegí un día de martes a sábado para ver los horarios.';","          aviso.textContent=closedDayMessage(fecha);");
-  patch('          listaHoras=prefetched||respuesta.slots.map(aHora);horasRemotas=listaHoras;llaveHoras=k;','          if(respuesta?.closure&&registerServerClosure(fecha,respuesta.closure)){return renderizarGrillaHoras(fecha,[])}\n          listaHoras=prefetched||respuesta.slots.map(aHora);horasRemotas=listaHoras;llaveHoras=k;');
+  patch('          listaHoras=prefetched||respuesta.slots.map(aHora);horasRemotas=listaHoras;llaveHoras=k;','          if(respuesta?.closure&&registerServerClosure(fecha,respuesta.closure)){return renderizarGrillaHoras(parsearISO(campoDia.value))}\n          listaHoras=prefetched||respuesta.slots.map(aHora);horasRemotas=listaHoras;llaveHoras=k;');
   patch('if(!fecha||!campoBarbero.value||!datosAgenda||enviando)return;','if(!fecha||!campoBarbero.value||!datosAgenda||enviando||!esDiaAbierto(fecha))return;');
-  patch('          const lista=p.slots.map(aHora);','          if(p.closure&&registerServerClosure(fecha,p.closure)){await renderizarGrillaHoras(fecha,[]);return}\n          const lista=p.slots.map(aHora);');
+  patch('          const lista=p.slots.map(aHora);','          if(p.closure&&registerServerClosure(fecha,p.closure)){await renderizarGrillaHoras(parsearISO(campoDia.value));return}\n          const lista=p.slots.map(aHora);');
   patch('          const sig=JSON.stringify(snapshot.barbers),anterior=campoBarbero.value,changed=sig!==lastTeam;','          const sig=JSON.stringify(snapshot.barbers),anterior=campoBarbero.value,changed=sig!==lastTeam;\n          const firstSnapshot=!datosAgenda,closuresChanged=JSON.stringify(snapshot.closures||[])!==JSON.stringify(datosAgenda?.closures||[]),dateRangeChanged=snapshot.today!==datosAgenda?.today||snapshot.maxDate!==datosAgenda?.maxDate;');
-  patch('          campoDia.min=snapshot.today;campoDia.max=snapshot.maxDate;','          campoDia.min=snapshot.today;campoDia.max=snapshot.maxDate;\n          if(firstSnapshot||closuresChanged||dateRangeChanged||!silent)syncClosureCalendar(firstSnapshot);');
+  patch('          campoDia.min=snapshot.today;campoDia.max=snapshot.maxDate;','          if(firstSnapshot||closuresChanged||dateRangeChanged||!silent)syncClosureCalendar();');
   patch('          btnReservar.disabled=enviando||snapshot.barbers.length===0;','          btnReservar.disabled=enviando||snapshot.barbers.length===0||(!esDiaAbierto(parsearISO(campoDia.value))&&!retryRequest);');
   patch('if(changed||!silent)await renderizarGrillaHoras(parsearISO(campoDia.value));else await refrescarDisponibilidad();','if(changed||closuresChanged||dateRangeChanged||firstSnapshot||!silent)await renderizarGrillaHoras(parsearISO(campoDia.value));else await refrescarDisponibilidad();');
   patch("        if (!esDiaAbierto(fecha)) {\n          mostrarError('Los domingos y lunes estamos cerrados. Elegí un día de martes a sábado.');","        if(!esDiaAbierto(fecha)&&!retryRequest){\n          mostrarError(closedDayMessage(fecha));");
+  patch('      campoDia.min = formatearISO(obtenerBaseHoy());','      // Only the authoritative server calendar populates the date selector.');
+  patch('      const diasAbiertos = obtenerProximosDiasAbiertos(3);','      const diasAbiertos = [];');
+  patch('        // Respeta una elección nativa que el navegador pueda haber restaurado.','      }\n      {\n        // Respeta una elección nativa que el navegador pueda haber restaurado.');
   // Preserve existing payment lookup and idempotent retry: the backend rejects
   // every new booking on a closed date even if a customer manipulates this UI.
   const style=`<style id="santino-closure-style">
-    .closure-calendar{margin:0 0 14px;min-width:0}
-    .closure-selected{margin:0 0 8px;padding:12px 14px;border:1px solid #8e753b;border-radius:11px;background:#2c2619;color:#f9e3aa;font-size:1rem;line-height:1.5;font-weight:600}
-    #closure-details{padding:12px 14px;border:1px solid #4a5034;border-radius:12px;background:#1c2116;color:#e8e5df;font-size:.94rem;line-height:1.5}
-    #closure-details summary{min-height:44px;cursor:pointer;display:flex;align-items:center;color:#c8ff3d;font-weight:650}
-    #closure-details summary::before{content:"＋";margin-right:9px;color:#c8ff3d}
-    #closure-details[open] summary::before{content:"−"}
-    #closure-details p{margin:4px 0 10px}
-    #closure-list{margin:0;padding-left:1.2em;display:grid;gap:6px;overflow-wrap:break-word}
-    #closure-list strong{color:#f5f2eb}
+    .date-field-wrap select.date-input{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer;font-family:inherit;font-size:1rem;min-height:48px;color-scheme:dark}
+    .date-field-wrap select.date-input:disabled{cursor:default;opacity:.7}
+    .date-field-wrap select.date-input option{color:#f5f2eb;background:#191814}
+    .date-field-wrap:has(select.date-input) .date-field-icon{display:block}
     </style>`;
   patch('</head>',style+'\n</head>');
   return out;
