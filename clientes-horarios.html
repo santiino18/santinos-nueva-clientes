@@ -1708,7 +1708,143 @@ input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-e
 }
 @media(max-width:360px){.cols,.sai-fields{grid-template-columns:minmax(0,1fr)}.sai-form{display:grid;grid-template-columns:minmax(0,1fr)}.sai-send{width:100%}.sai-tools{grid-template-columns:minmax(0,1fr)}}
 </style><style id="santino-mp-style">
-.mp-choice{display:grid;gap:8px;margin:10px 0;width:100%;min-width:0}.mp-option{display:flex;gap:9px;align-items:center;min-height:52px;padding:12px;border:1px solid #55543a;border-radius:13px;background:#201d15;color:#f8f6ed;cursor:pointer}.mp-option input{accent-color:#c8ff3d;width:19px;height:19px;flex:0 0 auto}.mp-option:has(input:checked){border-color:#c8ff3d;background:#292e16}.mp-option strong{font-family:Jost,sans-serif;display:block;font-size:1rem}.mp-option small{display:block;color:#e1decf;font-size:.79rem}.mp-card{margin:20px 0;padding:17px;background:radial-gradient(ellipse at 90% 0,#303b1c,#191710 60%);border:1px solid #66703a;border-radius:18px;color:#f5f1e7;min-width:0;overflow-wrap:anywhere}.mp-card [hidden],.mp-choice[hidden],#mp-choice-wrap[hidden],#mp-email-wrap[hidden],#mp-result[hidden],#mp-test-label[hidden]{display:none!important}.mp-card h2{font-size:1.65rem;margin:.3rem 0}.mp-card p{color:#e1decf;line-height:1.5}.mp-card .mp-state{display:inline-block;color:#c8ff3d;font-weight:700;letter-spacing:.09em;font-size:.73rem;text-transform:uppercase}.mp-card .mp-detail{display:grid;gap:5px;margin:12px 0;border-top:1px solid #45482d;padding-top:12px}.mp-card .mp-detail strong{color:#c8ff3d;font-family:'Bodoni Moda',serif;font-size:1.45rem}.mp-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.mp-btn{background:#c8ff3d;color:#111307;border:0;padding:12px 15px;min-height:46px;font:700 .9rem Jost,sans-serif;text-decoration:none;border-radius:12px;cursor:pointer}.mp-secondary{background:#272818;border:1px solid #72783d;color:#e8ffc4}.mp-btn:disabled{opacity:.6}.mp-info{font-size:.78rem;color:#ddd8c5;margin-top:8px}.mp-test{background:#3f311a;color:#ffe1a0!important;border:1px solid #a27838;border-radius:9px;padding:8px;margin-top:8px}.mp-card,.mp-option{animation:mpReveal .3s ease both}@keyframes mpReveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){.mp-card,.mp-option{animation:none!important}}
+.mp-choice{display:grid;gap:8px;margin:10px 0;width:100%;min-width:0}
+.mp-option{display:flex;gap:10px;align-items:center;min-height:54px;padding:12px 13px;border:1px solid #45402e;border-radius:13px;background:#1c1913;color:#f5f2eb;cursor:pointer;transition:border-color .18s ease,background-color .18s ease}
+.mp-option input{accent-color:#c8ff3d;width:19px;height:19px;flex:0 0 auto}
+.mp-option:has(input:checked){border-color:#c8ff3d;background:#262a15;box-shadow:inset 0 0 0 1px rgba(200,255,61,.16)}
+.mp-option strong{font-family:var(--font-sans);display:block;font-size:.98rem;font-weight:600;line-height:1.25}
+.mp-option small{display:block;color:#d6d1c6;font-size:.79rem;line-height:1.35;margin-top:2px}
+.mp-info{font-size:.78rem;color:#d6d1c4;line-height:1.5;margin:8px 0 0}
+.mp-test{background:#352915;color:#ffe19c!important;border:1px solid #9c7432;border-radius:10px;padding:9px 11px;margin-top:10px;font-size:.8rem;line-height:1.45}
+.mp-active-guard{margin:12px 0 0;padding:12px 13px;border-radius:12px;background:#222614;border:1px solid rgba(200,255,61,.45);color:#f5f2eb;font-size:.83rem;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.mp-active-guard button{background:#c8ff3d;color:#141008;border:0;border-radius:9px;padding:9px 12px;min-height:40px;font:700 .78rem var(--font-sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+body.is-viewing-mp .fixed-bottom-bar{animation:none;transform:translateY(105%);opacity:0;pointer-events:none}
+body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;pointer-events:none}
+
+/* Panel principal de verificación, confirmación y estados de pago */
+.mp-card{position:relative;margin:4px 0 0;padding:24px 18px 20px;background:radial-gradient(ellipse at 50% 0%,rgba(200,255,61,.11) 0%,rgba(20,19,14,.98) 54%,#14130e 100%);border:1px solid #3c3a25;border-radius:20px;color:#f5f2eb;min-width:0;overflow:hidden;overflow-wrap:anywhere;box-shadow:0 18px 44px rgba(0,0,0,.55);transition:border-color .45s ease,box-shadow .55s ease,background-color .4s ease}
+.mp-card[hidden],.mp-card [hidden],#mp-choice-wrap[hidden],#mp-test-label[hidden],#mp-active-guard[hidden]{display:none!important}
+.mp-card[data-phase="verifying"],.mp-card[data-phase="pending"]{border-color:rgba(200,255,61,.45)}
+.mp-card[data-phase="success"]{border-color:rgba(200,255,61,.68);box-shadow:0 18px 48px rgba(0,0,0,.62),0 0 38px rgba(200,255,61,.10)}
+.mp-card[data-phase="rejected"]{background:radial-gradient(ellipse at 50% 0%,rgba(229,98,84,.12) 0%,#14130e 58%);border-color:rgba(229,98,84,.48)}
+.mp-card[data-phase="cancelled"],.mp-card[data-phase="expired"]{background:radial-gradient(ellipse at 50% 0%,rgba(218,176,94,.10) 0%,#14130e 58%);border-color:rgba(218,176,94,.38)}
+.mp-card[data-phase="review"]{background:radial-gradient(ellipse at 50% 0%,rgba(232,184,75,.14) 0%,#14130e 58%);border-color:rgba(232,184,75,.5)}
+.mp-card.is-entering{animation:mpPanelIn .34s cubic-bezier(.22,.82,.26,1) both}
+.mp-card.is-settling{animation:mpSettle .36s cubic-bezier(.22,.8,.28,1) both}
+.mp-card.is-highlighted{box-shadow:0 18px 52px rgba(0,0,0,.68),0 0 0 2px #c8ff3d,0 0 36px rgba(200,255,61,.24)}
+
+.mp-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+.mp-brand img{width:40px;height:40px;border-radius:10px;border:1px solid rgba(200,255,61,.32);object-fit:cover;background:#100c09;flex-shrink:0}
+.mp-brand-copy{text-align:left;line-height:1.15}
+.mp-brand-copy strong{display:block;font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:1.05rem;letter-spacing:.05em;color:#f5f2eb;text-transform:uppercase}
+.mp-state{display:block;color:#c8ff3d;font-weight:600;letter-spacing:.18em;font-size:.66rem;text-transform:uppercase;margin-top:2px}
+.mp-card[data-phase="rejected"] .mp-state{color:#ff9b8e}
+.mp-card[data-phase="cancelled"] .mp-state,.mp-card[data-phase="expired"] .mp-state{color:#e8c982}
+.mp-card[data-phase="review"] .mp-state{color:#ffd678}
+
+/* Escenario circular animado: aro luminoso -> check verde lima + halo + partículas */
+.mp-stage{position:relative;width:104px;height:104px;margin:6px auto 14px;display:grid;place-items:center;isolation:isolate}
+.mp-halo{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(200,255,61,.46) 0%,rgba(200,255,61,.16) 42%,rgba(200,255,61,0) 72%);opacity:.28;transform:scale(.85);will-change:transform,opacity}
+.mp-card[data-phase="verifying"] .mp-halo,.mp-card[data-phase="pending"] .mp-halo{animation:mpHaloPulse 1.8s ease-in-out infinite}
+.mp-card[data-phase="success"] .mp-halo{opacity:.22;transform:scale(1.1)}
+.mp-card[data-phase="success"].is-celebrating .mp-halo{animation:mpHaloBurst .82s cubic-bezier(.16,.84,.3,1) both}
+.mp-card[data-phase="rejected"] .mp-halo,.mp-card[data-phase="cancelled"] .mp-halo,.mp-card[data-phase="expired"] .mp-halo,.mp-card[data-phase="review"] .mp-halo{opacity:0;transform:scale(.7)}
+
+.mp-ring-svg{position:relative;z-index:2;width:92px;height:92px;overflow:visible}
+.mp-ring-bg{fill:rgba(200,255,61,.04);stroke:rgba(245,242,235,.12);stroke-width:4}
+.mp-ring-spin{fill:none;stroke:#c8ff3d;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:88 164;transform-origin:44px 44px;filter:drop-shadow(0 0 8px rgba(200,255,61,.55))}
+.mp-card[data-phase="verifying"] .mp-ring-spin,.mp-card[data-phase="pending"] .mp-ring-spin{animation:mpSpin 1.05s linear infinite}
+.mp-card[data-phase="success"] .mp-ring-spin{stroke-dasharray:252 0;stroke-dashoffset:0;animation:none;filter:drop-shadow(0 0 10px rgba(200,255,61,.42))}
+.mp-card[data-phase="success"].is-celebrating .mp-ring-spin{animation:mpRingComplete .34s cubic-bezier(.22,.82,.26,1) both}
+.mp-card[data-phase="rejected"] .mp-ring-bg{fill:rgba(229,98,84,.08);stroke:rgba(229,98,84,.25)}
+.mp-card[data-phase="rejected"] .mp-ring-spin{stroke:#f0786a;stroke-dasharray:252 0;filter:none;animation:none}
+.mp-card[data-phase="cancelled"] .mp-ring-bg,.mp-card[data-phase="expired"] .mp-ring-bg{fill:rgba(218,176,94,.07);stroke:rgba(218,176,94,.24)}
+.mp-card[data-phase="cancelled"] .mp-ring-spin,.mp-card[data-phase="expired"] .mp-ring-spin{stroke:#d8b56b;stroke-dasharray:252 0;filter:none;animation:none}
+.mp-card[data-phase="review"] .mp-ring-bg{fill:rgba(232,184,75,.09);stroke:rgba(232,184,75,.28)}
+.mp-card[data-phase="review"] .mp-ring-spin{stroke:#f2c96b;stroke-dasharray:252 0;filter:none;animation:none}
+
+.mp-glyph{fill:none;stroke-width:5.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.mp-glyph-check{stroke:#c8ff3d;stroke-dasharray:60;stroke-dashoffset:60}
+.mp-glyph-x{stroke:#f0786a;stroke-dasharray:46;stroke-dashoffset:46}
+.mp-glyph-clock{stroke:#d8b56b;stroke-dasharray:44;stroke-dashoffset:44}
+.mp-glyph-alert{stroke:#f2c96b;stroke-dasharray:44;stroke-dashoffset:44}
+
+.mp-card[data-phase="success"] .mp-glyph-check{opacity:1;stroke-dashoffset:0}
+.mp-card[data-phase="success"].is-celebrating .mp-glyph-check{animation:mpDrawCheck .46s .18s cubic-bezier(.18,.88,.24,1) both}
+.mp-card[data-phase="rejected"] .mp-glyph-x{opacity:1;stroke-dashoffset:0;animation:mpDrawGlyph .34s cubic-bezier(.22,.82,.26,1) both}
+.mp-card[data-phase="cancelled"] .mp-glyph-x{opacity:1;stroke:#d8b56b;stroke-dashoffset:0;animation:mpDrawGlyph .34s cubic-bezier(.22,.82,.26,1) both}
+.mp-card[data-phase="expired"] .mp-glyph-clock{opacity:1;stroke-dashoffset:0;animation:mpDrawGlyph .34s cubic-bezier(.22,.82,.26,1) both}
+.mp-card[data-phase="review"] .mp-glyph-alert{opacity:1;stroke-dashoffset:0;animation:mpDrawGlyph .34s cubic-bezier(.22,.82,.26,1) both}
+
+.mp-particles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.mp-particles i{position:absolute;left:50%;top:50%;width:var(--s,5px);height:var(--s,5px);margin-left:calc(var(--s,5px)/-2);margin-top:calc(var(--s,5px)/-2);border-radius:50%;background:var(--c,#c8ff3d);opacity:0;will-change:transform,opacity}
+.mp-card[data-phase="success"].is-celebrating .mp-particles i{animation:mpParticle .76s var(--d,140ms) cubic-bezier(.16,.84,.3,1) both}
+
+.mp-heading{text-align:center;padding:0 4px}
+.mp-card h2{font-family:'Anton',Impact,'Arial Narrow Bold',sans-serif!important;font-size:clamp(1.65rem,7.2vw,2.15rem);line-height:1.06;letter-spacing:.015em;margin:0 0 8px;color:#f5f2eb;text-transform:uppercase}
+.mp-card[data-phase="success"] h2{color:#c8ff3d}
+.mp-card[data-phase="rejected"] h2{color:#ff9b8e}
+.mp-card.is-celebrating .mp-heading{animation:mpRevealUp .44s .28s cubic-bezier(.2,.82,.26,1) both}
+.mp-lead{margin:0 auto;max-width:34ch;font-size:.93rem;line-height:1.55;color:#e8e5df}
+.mp-auto-row{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;padding:5px 11px;border-radius:999px;background:rgba(200,255,61,.08);border:1px solid rgba(200,255,61,.26);font-size:.73rem;letter-spacing:.06em;color:#e4f7b0}
+.mp-auto-dot{width:7px;height:7px;border-radius:50%;background:#c8ff3d;box-shadow:0 0 8px rgba(200,255,61,.8);animation:mpHaloPulse 1.4s ease-in-out infinite}
+
+.mp-reason{margin:12px auto 0;max-width:36ch;padding:10px 12px;border-radius:10px;background:rgba(229,98,84,.12);border:1px solid rgba(229,98,84,.36);color:#ffd2cc;font-size:.84rem;line-height:1.45;text-align:center}
+.mp-card[data-phase="cancelled"] .mp-reason,.mp-card[data-phase="expired"] .mp-reason{background:rgba(218,176,94,.11);border-color:rgba(218,176,94,.34);color:#f3dfb0}
+.mp-card[data-phase="review"] .mp-reason{background:rgba(232,184,75,.12);border-color:rgba(232,184,75,.38);color:#ffe4a8}
+
+/* Tarjeta de detalles del turno */
+.mp-ticket{margin:16px 0 0;padding:14px 15px;border-radius:15px;background:#1b1814;border:1px solid #322d22;display:grid;gap:0}
+.mp-card.is-celebrating .mp-ticket{animation:mpRevealUp .46s .38s cubic-bezier(.2,.82,.26,1) both}
+.mp-ticket-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #29241b;font-size:.87rem;line-height:1.4}
+.mp-ticket-row:last-child{border-bottom:0;padding-bottom:2px}
+.mp-ticket-row:first-child{padding-top:2px}
+.mp-ticket-label{color:#b8b2a6;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;flex-shrink:0}
+.mp-ticket-val{color:#f5f2eb;font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.mp-ticket-row.is-code .mp-ticket-val{color:#c8ff3d;font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:1.12rem;letter-spacing:.07em}
+
+.mp-mail-pill{margin:12px 0 0;padding:10px 12px;border-radius:11px;background:#1c2513;border:1px solid rgba(200,255,61,.38);color:#e4f7b0;font-size:.81rem;line-height:1.4;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.mp-mail-pill svg{flex-shrink:0;color:#c8ff3d}
+
+/* Botones de acción y menú de calendario (solo Apple + Google) */
+.mp-actions{display:grid;grid-template-columns:1fr;gap:9px;margin-top:16px}
+.mp-card.is-celebrating .mp-actions{animation:mpRevealUp .44s .44s cubic-bezier(.2,.82,.26,1) both}
+.mp-actions-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;background:#c8ff3d;color:#141008;border:1px solid #c8ff3d;padding:12px 14px;min-height:48px;font:700 .83rem var(--font-sans);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border-radius:12px;cursor:pointer;text-align:center;transition:filter .16s ease,transform .12s ease,background-color .16s ease}
+.mp-btn:hover{filter:brightness(1.06)}
+.mp-btn:active{transform:scale(.98)}
+.mp-btn:disabled{opacity:.58;cursor:not-allowed}
+.mp-secondary{background:#222416;border:1px solid #596034;color:#eefbd0}
+.mp-ghost{background:transparent;border:1px solid #3c3629;color:#e8e5df}
+.mp-danger{background:rgba(180,58,42,.18);border:1px solid rgba(229,98,84,.48);color:#ffcfc8}
+.mp-cal-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:12px;background:#191712;border:1px solid #3a3d27;margin-top:2px;animation:mpRevealUp .2s ease both}
+.mp-cal-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 10px;border-radius:10px;background:#242917;border:1px solid #596832;color:#ecffc4;text-decoration:none;font:600 .8rem var(--font-sans);text-align:center;transition:background-color .15s ease,border-color .15s ease}
+.mp-cal-link:hover{background:#2e361c;border-color:#c8ff3d}
+.mp-feedback{margin:8px 0 0;min-height:1.1em;text-align:center;font-size:.78rem;color:#c8ff3d}
+.mp-foot-note{margin:10px 0 0;font-size:.74rem;color:#bdb7aa;line-height:1.45;text-align:center}
+
+@keyframes mpSpin{to{transform:rotate(360deg)}}
+@keyframes mpHaloPulse{0%,100%{transform:scale(.86);opacity:.22}50%{transform:scale(1.06);opacity:.44}}
+@keyframes mpHaloBurst{0%{transform:scale(.62);opacity:.15}42%{transform:scale(1.85);opacity:.56}100%{transform:scale(2.15);opacity:.16}}
+@keyframes mpRingComplete{0%{stroke-dasharray:88 164;opacity:.9}100%{stroke-dasharray:252 0;opacity:1}}
+@keyframes mpDrawCheck{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+@keyframes mpDrawGlyph{from{stroke-dashoffset:46}to{stroke-dashoffset:0}}
+@keyframes mpParticle{0%{transform:translate3d(0,0,0) scale(.4);opacity:0}18%{opacity:1}100%{transform:translate3d(var(--tx,0px),var(--ty,0px),0) scale(0);opacity:0}}
+@keyframes mpRevealUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mpPanelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes mpSettle{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:translateY(0)}}
+
+@media(max-width:360px){
+  .mp-card{padding:20px 14px 18px}
+  .mp-actions-row,.mp-cal-menu{grid-template-columns:1fr}
+  .mp-ticket-row{flex-direction:column;gap:2px}
+  .mp-ticket-val{text-align:left}
+}
+@media(prefers-reduced-motion:reduce){
+  .mp-card,.mp-card *,.mp-card::before,.mp-card::after,.mp-halo,.mp-ring-spin,.mp-glyph,.mp-particles i,.mp-auto-dot{animation:none!important;transition:none!important}
+  .mp-particles{display:none!important}
+  .mp-card[data-phase="success"] .mp-glyph-check,.mp-card[data-phase="rejected"] .mp-glyph-x,.mp-card[data-phase="cancelled"] .mp-glyph-x,.mp-card[data-phase="expired"] .mp-glyph-clock,.mp-card[data-phase="review"] .mp-glyph-alert{stroke-dashoffset:0!important;opacity:1!important}
+}
 </style></head>
 <body>
 <a class="saltar" href="#reservar">Ir a reservar</a>
@@ -1754,8 +1890,75 @@ input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-e
 
     <main>
       <!-- Paso 1: carta de servicios y selección única -->
-      <section id="mp-result" class="mp-card" hidden aria-live="polite" aria-label="Estado de pago">
-<span class="mp-state" id="mp-state">VERIFICANDO PAGO</span><h2>Tu <span class="title-italic">reserva</span></h2><p id="mp-message">Consultando a Mercado Pago…</p><div class="mp-detail" id="mp-detail"></div><div class="mp-actions"><a id="mp-open" class="mp-btn shine" hidden rel="noopener">Continuar en Mercado Pago</a><button id="mp-check" class="mp-btn mp-secondary" type="button">Verificar pago</button><a class="mp-btn mp-secondary" href="#reservar">Ver agenda</a></div><p class="mp-info">No ingreses datos de tarjetas en esta web. El pago se verifica con Mercado Pago, no con el mensaje de retorno.</p></section>
+      <section id="mp-result" class="mp-card" data-phase="verifying" hidden aria-live="polite" aria-label="Estado de tu reserva">
+        <div class="mp-brand">
+          <img src="/assets/logo.jpg" width="40" height="40" alt="Santino’s Barbería" />
+          <div class="mp-brand-copy">
+            <strong>Santino’s Barbería</strong>
+            <span class="mp-state" id="mp-state">VERIFICANDO PAGO</span>
+          </div>
+        </div>
+        <div class="mp-stage" aria-hidden="true">
+          <span class="mp-halo"></span>
+          <span class="mp-particles">
+            <i style="--tx:-52px;--ty:-30px;--s:5px;--d:150ms;--c:#c8ff3d"></i>
+            <i style="--tx:54px;--ty:-28px;--s:6px;--d:170ms;--c:#f5f2eb"></i>
+            <i style="--tx:-38px;--ty:-54px;--s:4px;--d:190ms;--c:#c8ff3d"></i>
+            <i style="--tx:36px;--ty:-56px;--s:5px;--d:160ms;--c:#c8ff3d"></i>
+            <i style="--tx:-60px;--ty:12px;--s:4px;--d:200ms;--c:#f5f2eb"></i>
+            <i style="--tx:60px;--ty:10px;--s:5px;--d:180ms;--c:#c8ff3d"></i>
+            <i style="--tx:-44px;--ty:44px;--s:5px;--d:210ms;--c:#c8ff3d"></i>
+            <i style="--tx:46px;--ty:42px;--s:4px;--d:220ms;--c:#f5f2eb"></i>
+            <i style="--tx:0px;--ty:-64px;--s:5px;--d:160ms;--c:#f5f2eb"></i>
+            <i style="--tx:-18px;--ty:58px;--s:4px;--d:205ms;--c:#c8ff3d"></i>
+            <i style="--tx:20px;--ty:56px;--s:5px;--d:195ms;--c:#c8ff3d"></i>
+            <i style="--tx:-62px;--ty:-6px;--s:3.5px;--d:215ms;--c:#c8ff3d"></i>
+          </span>
+          <svg class="mp-ring-svg" viewBox="0 0 88 88" role="presentation">
+            <circle class="mp-ring-bg" cx="44" cy="44" r="40"></circle>
+            <circle class="mp-ring-spin" cx="44" cy="44" r="40"></circle>
+            <path class="mp-glyph mp-glyph-check" d="M27 45.5 L38.5 57 L62 32"></path>
+            <path class="mp-glyph mp-glyph-x" d="M32 32 L56 56 M56 32 L32 56"></path>
+            <g class="mp-glyph mp-glyph-clock">
+              <path d="M44 27 V44 L55 50"></path>
+            </g>
+            <g class="mp-glyph mp-glyph-alert">
+              <path d="M44 26 V46"></path>
+              <circle cx="44" cy="56" r="1.8" fill="#f2c96b" stroke="none"></circle>
+            </g>
+          </svg>
+        </div>
+        <div class="mp-heading">
+          <h2 id="mp-title">Estamos verificando tu pago</h2>
+          <p class="mp-lead" id="mp-message">Consultando el estado real en Mercado Pago…</p>
+          <span class="mp-auto-row" id="mp-auto-row"><span class="mp-auto-dot" aria-hidden="true"></span><span id="mp-auto-text">Actualización automática</span></span>
+        </div>
+        <p class="mp-reason" id="mp-reason" hidden></p>
+        <p class="mp-test" id="mp-result-test" hidden>Modo de prueba: no se realizó ningún cobro real.</p>
+        <div class="mp-ticket" id="mp-detail" hidden></div>
+        <p class="mp-mail-pill" id="mp-mail-pill" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+          <span>Te enviamos los detalles de tu reserva por correo.</span>
+        </p>
+        <div class="mp-actions" id="mp-actions">
+          <a id="mp-open" class="mp-btn shine shine-claro" hidden rel="noopener">Continuar pagando</a>
+          <button id="mp-retry-btn" class="mp-btn shine shine-claro" type="button" hidden>Reintentar pago</button>
+          <button id="mp-view-btn" class="mp-btn shine shine-claro" type="button" hidden>Ver mi turno</button>
+          <div class="mp-actions-row" id="mp-secondary-row" hidden>
+            <a id="mp-maps-btn" class="mp-btn mp-secondary" href="https://www.google.com/maps/search/?api=1&amp;query=Av.+Pellegrini+1648%2C+Rosario" target="_blank" rel="noopener" hidden>Cómo llegar</a>
+            <button id="mp-cal-btn" class="mp-btn mp-secondary" type="button" aria-expanded="false" aria-controls="mp-cal-menu" hidden>Agregar al calendario</button>
+          </div>
+          <div class="mp-cal-menu" id="mp-cal-menu" hidden>
+            <a id="mp-cal-apple" class="mp-cal-link" href="#">Apple Calendar</a>
+            <a id="mp-cal-google" class="mp-cal-link" href="#" target="_blank" rel="noopener">Google Calendar</a>
+          </div>
+          <button id="mp-cancel-btn" class="mp-btn mp-danger" type="button" hidden>Cancelar reserva</button>
+          <a id="mp-wa-btn" class="mp-btn mp-secondary" href="https://wa.me/5493416806705" target="_blank" rel="noopener" hidden>Consultar por WhatsApp</a>
+          <button id="mp-new-btn" class="mp-btn mp-ghost" type="button" hidden>Volver a reservar</button>
+        </div>
+        <p class="mp-feedback" id="mp-feedback" role="status" aria-live="polite"></p>
+        <p class="mp-foot-note" id="mp-foot-note">El estado se confirma directamente desde el servidor de Santino’s con Mercado Pago.</p>
+      </section>
 <section id="servicios" aria-labelledby="titulo-servicios">
         <div class="section-intro">
           <span class="section-kicker">1. Elegí tu servicio</span>
@@ -1959,14 +2162,24 @@ input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-e
               <input class="dark-input" id="campo-telefono" type="tel" autocomplete="tel" maxlength="28" placeholder="Ej. 341..." required />
               <p class="section-desc" style="font-size:.8rem;margin-top:8px">Tu nombre y teléfono quedan en la agenda privada de Santino’s para gestionar la solicitud. No se publican.</p>
             </div>
+            <div class="booking-step" id="mp-email-wrap">
+              <label class="step-label" for="mp-email">7. Tu correo</label>
+              <input class="dark-input" type="email" autocomplete="email" maxlength="128" id="mp-email" name="email" placeholder="tu@email.com" required />
+              <p class="mp-info">Te enviaremos acá los detalles de tu reserva apenas tu turno quede confirmado.</p>
+            </div>
             <div class="booking-step" id="mp-choice-wrap" hidden>
-<span class="step-label">7. ¿Cómo querés pagar?</span>
-<div class="mp-choice" role="radiogroup" aria-label="Método de pago">
-<label class="mp-option"><input type="radio" name="pay-method" value="local" checked><span><strong>Pagar en el local</strong><small>Solicitá el turno y confirmalo por WhatsApp.</small></span></label>
-<label class="mp-option"><input type="radio" name="pay-method" value="mp"><span><strong>Mercado Pago</strong><small>Pagá el total del servicio en un checkout seguro.</small></span></label>
-</div><div id="mp-email-wrap" hidden><label class="step-label" for="mp-email">Correo para el pago</label><input class="dark-input" type="email" autocomplete="email" maxlength="128" id="mp-email" placeholder="tu@email.com"><p class="mp-info">Tu correo solo se envía a Mercado Pago para procesar el pago. La dirección no se guarda en la agenda.</p><p class="mp-info">Tenés 20 minutos para pagar. Si el pago se confirma después de que vence el turno, contactá al local. No se reserva otro turno automáticamente.</p></div>
-<p class="mp-test" id="mp-test-label" hidden>Modo de prueba: no hay cobros reales ni confirmación de turnos reales. Utilizá la cuenta y los medios de pago de prueba de Mercado Pago.</p>
-</div>
+              <span class="step-label">8. ¿Cómo querés pagar?</span>
+              <div class="mp-choice" role="radiogroup" aria-label="Método de pago">
+                <label class="mp-option"><input type="radio" name="pay-method" value="local" checked><span><strong>Pagar en el local</strong><small>Solicitá el turno y confirmalo por WhatsApp.</small></span></label>
+                <label class="mp-option"><input type="radio" name="pay-method" value="mp"><span><strong>Mercado Pago</strong><small>Pagá el total del servicio en un checkout seguro.</small></span></label>
+              </div>
+              <p class="mp-info">Tenés 20 minutos para completar el pago en Mercado Pago. Si querés cancelar antes de pagar, podés hacerlo de forma segura desde la pantalla de estado.</p>
+              <p class="mp-test" id="mp-test-label" hidden>Modo de prueba: no hay cobros reales. Utilizá la cuenta y los medios de pago de prueba de Mercado Pago.</p>
+            </div>
+            <div class="mp-active-guard" id="mp-active-guard" hidden>
+              <span>Ya tenés una reserva pendiente de pago en curso.</span>
+              <button type="button" id="mp-guard-open">Ver mi reserva</button>
+            </div>
 <div class="whatsapp-line-box">
               WhatsApp de turnos en Rosario: +54 9 341 680-6705
             </div>
@@ -2116,40 +2329,453 @@ input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-e
       const estadoAgenda=document.getElementById('estado-agenda');
       const btnReservar=document.getElementById('btn-reservar');
       const mpEl=id=>document.getElementById(id);
-      let mpLookup="",mpPoll=null,mpPolling=0;
+      const MP_STORE_KEY="santino-reserva-v2",MP_DRAFT_KEY="santino-mp-draft",MP_LEGACY_KEY="santino-mp-lookup";
+      const MP_MAPS_URL="https://www.google.com/maps/search/?api=1&query=Av.+Pellegrini+1648%2C+Rosario";
+      const MP_WA_PHONE="5493416806705";
+      const MP_REASONS={
+        insufficient_amount:"Tu tarjeta o cuenta no tiene fondos suficientes. Probá con otro medio de pago.",
+        bad_filled_card_data:"Algunos datos de la tarjeta no coincidieron. Revisalos y volvé a intentar.",
+        invalid_card_token:"La sesión de pago expiró. Reintentá con un nuevo intento seguro.",
+        rejected_by_issuer:"El banco o emisor rechazó la operación. Probá con otra tarjeta o medio de pago.",
+        required_call_for_authorize:"Tu banco requiere autorizar la operación antes de aprobarla. Contactalo o usá otro medio.",
+        card_disabled:"La tarjeta seleccionada está deshabilitada. Probá con otro medio de pago.",
+        amount_limit_exceeded:"El importe supera el límite disponible de la tarjeta. Probá con otro medio de pago.",
+        max_attempts_exceeded:"Se alcanzó el límite de intentos con esa tarjeta. Probá con otro medio de pago.",
+        high_risk:"Mercado Pago no aprobó la operación por seguridad. Probá con otro medio o elegí pagar en el local.",
+        invalid_installments:"Hubo un problema con la configuración de cuotas. Volvé a intentar.",
+        processing_error:"Ocurrió un error temporal al procesar el pago. Podés reintentar de forma segura.",
+        rejected:"No se realizó ningún cobro. Podés reintentar el pago o elegir otro medio."
+      };
+      let mpLookup="",mpPollTimer=null,mpMailTimer=null,mpRevealTimer=null,mpPolling=0,mpPollStart=0,mpPollMode="mp",mpReturnHint="",mpMailAttempt=0,mpLastPhase="",mpLastLookup="",mpCurrentData=null,mpCancelling=false,mpRetrying=false,mpFeedbackTimer=null;
       const mpSelected=()=>document.querySelector('input[name="pay-method"]:checked')?.value==="mp"&&!!datosAgenda?.payments?.enabled;
+      const mpIsHex64=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+      const mpReadStore=()=>{try{const raw=localStorage.getItem(MP_STORE_KEY)||sessionStorage.getItem(MP_STORE_KEY);if(raw)return JSON.parse(raw)}catch{}try{const leg=sessionStorage.getItem(MP_LEGACY_KEY);if(mpIsHex64(leg))return {lookup:leg,mode:"mp",state:"checkout",updatedAt:Date.now(),animated:false}}catch{}return null};
+      const mpWriteStore=obj=>{try{localStorage.setItem(MP_STORE_KEY,JSON.stringify(obj))}catch{}try{sessionStorage.setItem(MP_STORE_KEY,JSON.stringify(obj));sessionStorage.removeItem(MP_LEGACY_KEY)}catch{}};
+      const mpClearStore=()=>{try{localStorage.removeItem(MP_STORE_KEY)}catch{}try{sessionStorage.removeItem(MP_STORE_KEY);sessionStorage.removeItem(MP_LEGACY_KEY)}catch{}};
+      const mpReadDraft=()=>{try{const raw=sessionStorage.getItem(MP_DRAFT_KEY);return raw?JSON.parse(raw):null}catch{return null}};
+      const mpWriteDraft=obj=>{try{sessionStorage.setItem(MP_DRAFT_KEY,JSON.stringify(obj))}catch{}};
+      function mpStoreExpired(s){
+        if(!s||!mpIsHex64(s.lookup))return true;
+        const age=Date.now()-(Number(s.updatedAt)||0);
+        if(["failed","cancelled","expired"].includes(s.state))return age>15*60000;
+        if(["paid","test_paid","local_confirmed"].includes(s.state)){
+          if(s.day&&typeof s.start==="number"){
+            const startMs=Date.parse(s.day+"T"+aHora(s.start)+":00-03:00");
+            const endMs=startMs+(Number(s.min)||40)*60000;
+            if(Number.isFinite(endMs)&&Date.now()>endMs+3600000)return true;
+          }
+          return age>7*86400000;
+        }
+        if(["creating","checkout","processing"].includes(s.state))return age>65*60000;
+        return age>24*3600000;
+      }
+      function mpLongDate(iso){
+        const dt=parsearISO(iso);
+        return dt?DIAS_LARGOS[dt.getDay()]+" "+dt.getDate()+" de "+MESES_LARGOS[dt.getMonth()]+" de "+dt.getFullYear():(iso||"");
+      }
+      function mpICSDate(ms){return new Date(ms).toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z")}
+      function mpCalendarLinks(r){
+        if(!r?.day||typeof r.start!=="number"||!mpIsHex64(r.lookup))return null;
+        const startMs=Date.parse(r.day+"T"+aHora(r.start)+":00-03:00");
+        if(!Number.isFinite(startMs))return null;
+        const endMs=startMs+Math.max(15,Number(r.min)||30)*60000;
+        const code=r.code||("SNT-"+String(r.reference||"").replace(/-/g,"").slice(0,8).toUpperCase());
+        const addr=r.address||"Av. Pellegrini 1648, Rosario";
+        const details=["Reserva confirmada en Santino’s Barbería","Servicio: "+(r.service||"Turno"),"Barbero: "+(r.barber||"Barbero asignado"),"Duración: "+(r.min||40)+" min","Código de reserva: "+code,"Dirección: "+addr,"Ver mi turno: "+location.origin+"/?turno="+encodeURIComponent(r.lookup)].join("\n");
+        const q=new URLSearchParams({action:"TEMPLATE",text:"Turno en Santino’s · "+(r.service||"Barbería"),dates:mpICSDate(startMs)+"/"+mpICSDate(endMs),ctz:"America/Argentina/Buenos_Aires",location:"Santino’s Barbería, "+addr+", Santa Fe",details});
+        return {google:"https://calendar.google.com/calendar/render?"+q.toString(),apple:"/api/calendar.ics?turno="+encodeURIComponent(r.lookup)};
+      }
+      function mpSyncViewportBar(){
+        const card=mpEl("mp-result");
+        const active=!card.hidden&&card.getBoundingClientRect().bottom>140;
+        document.body.classList.toggle("is-viewing-mp",active);
+      }
+      function mpUpdateGuard(){
+        const s=mpReadStore();
+        const show=!!(s&&!mpStoreExpired(s)&&["checkout","processing","creating"].includes(s.state)&&s.mode!=="local"&&mpEl("mp-result").hidden);
+        mpEl("mp-active-guard").hidden=!show;
+        mpSyncViewportBar();
+      }
       function mpUpdateChoice(){
         const info=datosAgenda?.payments,visible=!!info?.enabled;
         mpEl("mp-choice-wrap").hidden=!visible;mpEl("mp-test-label").hidden=info?.mode!=="test";
         if(!visible){document.querySelector('input[name="pay-method"][value="local"]').checked=true}
-        mpEl("mp-email-wrap").hidden=!mpSelected();
+        mpEl("mp-email-wrap").hidden=false;
         btnReservar.querySelector("span").textContent=mpSelected()?(info.mode==="test"?"Simular pago":"Pagar"):"Reservar";
+        mpUpdateGuard();
       }
       function mpSafeLink(v){try{const u=new URL(v);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&/(^|\.)mercadopago\.com(?:\.ar)?$/i.test(u.hostname)&&u.pathname.startsWith("/checkout/")?u.href:null}catch{return null}}
-      function mpShow(r,scroll=false){
-        mpEl("mp-result").hidden=false;const q=mpEl("mp-detail");q.replaceChildren();
-        const labels={paid:["PAGO CONFIRMADO","¡Listo! Tu pago fue acreditado y el turno quedó confirmado."],test_paid:["PRUEBA APROBADA","La simulación salió bien. No se cobró dinero real ni se confirmó un turno real."],checkout:["PAGO PENDIENTE","Completá el pago en Mercado Pago. Tu horario está reservado temporalmente."],creating:["VERIFICANDO","Todavía no pudimos verificar la creación del pago. No generes otro turno; reintentá con los mismos datos."],processing:["PAGO EN REVISIÓN","Mercado Pago todavía no confirmó el cobro. Volvé a verificar."],review:["REVISIÓN NECESARIA","Contactá al local. No vuelvas a pagar hasta resolver este intento."],expired:["PLAZO VENCIDO","Si ya pagaste, verificá el estado y contactá al local antes de reservar otra vez."],failed:["PAGO RECHAZADO","No se confirmó ningún cobro. Podés elegir otro turno."],cancelled:["PAGO CANCELADO","La reserva no quedó confirmada."],refunded:["PAGO REEMBOLSADO","Mercado Pago registra una devolución. Consultá al local por el turno."],charged_back:["PAGO REVERTIDO","Contactá al local para resolver el estado."]};
-        const l=labels[r.payment]||["VERIFICANDO PAGO","Consultando a Mercado Pago…"];mpEl("mp-state").textContent=l[0];mpEl("mp-message").textContent=l[1];
-        if(r.service){const name=document.createElement("span");name.textContent=r.service+" · "+(r.barber?r.barber+" · ":"")+(r.day||"")+" · "+(typeof r.start==="number"?aHora(r.start):"");q.appendChild(name);const price=document.createElement("strong");price.textContent="$ "+Number(r.amount||0).toLocaleString("es-AR")+" ARS";q.appendChild(price)}
-        const ref=document.createElement("span");if(r.reference){ref.textContent="Referencia: "+r.reference;q.appendChild(ref)}
-        const link=mpSafeLink(r.checkout);mpEl("mp-open").hidden=!link;if(link)mpEl("mp-open").href=link;else mpEl("mp-open").removeAttribute("href");
-        if(r.lookup&&/^[a-f0-9]{64}$/.test(r.lookup)){mpLookup=r.lookup;try{sessionStorage.setItem("santino-mp-lookup",mpLookup)}catch{}}
-        if(scroll)mpEl("mp-result").scrollIntoView({behavior:"smooth",block:"start"});
+      function mpStopTimers(){clearTimeout(mpPollTimer);mpPollTimer=null;clearTimeout(mpMailTimer);mpMailTimer=null;clearTimeout(mpRevealTimer);mpRevealTimer=null}
+      function mpSetFeedback(msg){
+        mpEl("mp-feedback").textContent=msg||"";
+        clearTimeout(mpFeedbackTimer);
+        if(msg)mpFeedbackTimer=setTimeout(()=>{mpEl("mp-feedback").textContent=""},3800);
       }
-      async function mpCheck(scroll=false){
-        if(!mpLookup||mpPolling)return;mpPolling=1;mpEl("mp-check").disabled=true;
-        try{const r=await api("/api/mp/status",{lookup:mpLookup});mpShow(r,scroll);if(!["checkout","creating","processing"].includes(r.payment)){clearInterval(mpPoll);mpPoll=null;try{sessionStorage.removeItem("santino-mp-lookup")}catch{}}}
-        catch(e){mpEl("mp-result").hidden=false;mpEl("mp-message").textContent=e.message||"No se pudo verificar el pago; reintentá."}
-        finally{mpPolling=0;mpEl("mp-check").disabled=false}
+      function mpReasonText(detail){
+        const k=String(detail||"").replace(/^attempt_/,"");
+        return MP_REASONS[k]||MP_REASONS.rejected;
+      }
+      function mpNextDelay(elapsed){
+        if(elapsed<30000)return 2000;
+        if(elapsed<90000)return 5000;
+        if(elapsed<210000)return 10000;
+        if(elapsed<600000)return 20000;
+        return 0;
+      }
+      function mpScheduleNextPoll(){
+        clearTimeout(mpPollTimer);mpPollTimer=null;
+        if(!mpLookup||!mpPollStart)return;
+        const wait=mpNextDelay(Date.now()-mpPollStart);
+        if(!wait){mpEl("mp-auto-text").textContent="Podés recargar esta página para consultar de nuevo";return}
+        mpPollTimer=setTimeout(()=>mpCheck(false,false),wait);
+      }
+      function mpScheduleEmailCheck(r){
+        clearTimeout(mpMailTimer);mpMailTimer=null;
+        if(!r?.has_email||r.email_sent||r.booking!=="booked")return;
+        const schedule=[1200,3000,6000,12000];
+        if(mpMailAttempt>=schedule.length)return;
+        const delay=schedule[mpMailAttempt++];
+        mpMailTimer=setTimeout(async()=>{
+          if(!mpLookup||mpPolling)return;
+          try{
+            const fresh=await api(r.mode==="local"?"/api/booking":"/api/mp/status",{lookup:mpLookup});
+            if(fresh.email_sent){mpShow(fresh,false,false)}
+            else mpScheduleEmailCheck(fresh);
+          }catch{mpScheduleEmailCheck(r)}
+        },delay);
+      }
+      function mpRenderTicket(r){
+        const box=mpEl("mp-detail");box.replaceChildren();
+        if(!r?.service){box.hidden=true;return}
+        const code=r.code||("SNT-"+String(r.reference||"").replace(/-/g,"").slice(0,8).toUpperCase());
+        const rows=[
+          ["Código de reserva",code,true],
+          ["Servicio",r.service,false],
+          ["Barbero",r.barber||"Barbero asignado",false],
+          ["Fecha",mpLongDate(r.day),false],
+          ["Hora",(typeof r.start==="number"?aHora(r.start)+" hs":""),false],
+          ["Duración",(r.min?r.min+" min":""),false],
+          ["Dirección",r.address||"Av. Pellegrini 1648, Rosario",false]
+        ];
+        rows.forEach(([label,val,isCode])=>{
+          if(!val)return;
+          const row=document.createElement("div");row.className="mp-ticket-row"+(isCode?" is-code":"");
+          const l=document.createElement("span");l.className="mp-ticket-label";l.textContent=label;
+          const v=document.createElement("span");v.className="mp-ticket-val";v.textContent=val;
+          row.append(l,v);box.appendChild(row);
+        });
+        box.hidden=false;
+      }
+      function mpShow(r,scroll=false,allowCelebrate=true){
+        mpCurrentData=r;
+        const card=mpEl("mp-result");
+        const wasHidden=card.hidden;
+        card.hidden=false;
+        if(r.lookup&&mpIsHex64(r.lookup))mpLookup=r.lookup;
+        const prevStore=mpReadStore();
+        const sameLookup=prevStore&&prevStore.lookup===mpLookup;
+        const alreadyAnimated=!!(sameLookup&&prevStore.animated);
+        const confirmed=((r.payment==="paid"&&r.booking==="booked")||r.payment==="local_confirmed");
+        const isTestPaid=r.payment==="test_paid";
+        const isAttemptRejected=r.payment==="checkout"&&!!r.attempt_rejected;
+        const isRejected=r.payment==="failed"||isAttemptRejected;
+        const isCancelled=r.payment==="cancelled";
+        const isExpired=r.payment==="expired";
+        const isReview=r.payment==="review"||r.payment==="refunded"||r.payment==="charged_back"||(r.payment==="paid"&&r.booking!=="booked");
+        const isPending=r.payment==="checkout"||r.payment==="processing"||r.payment==="creating"||r.payment==="local_pending";
+        let phase="verifying";
+        if(confirmed||isTestPaid)phase="success";
+        else if(isRejected)phase="rejected";
+        else if(isCancelled)phase="cancelled";
+        else if(isExpired)phase="expired";
+        else if(isReview)phase="review";
+        else if(isPending)phase="verifying";
+        const transitionChanged=phase!==mpLastPhase||mpLookup!==mpLastLookup;
+        const shouldCelebrate=phase==="success"&&allowCelebrate&&!alreadyAnimated&&!movimiento.matches&&(transitionChanged||wasHidden);
+        if(phase==="success"){
+          card.classList.remove("is-entering","is-settling");
+          if(shouldCelebrate){
+            void card.offsetWidth;
+            card.classList.add("is-celebrating");
+          }else if(transitionChanged&&alreadyAnimated){
+            card.classList.remove("is-celebrating");
+          }
+        }else{
+          card.classList.remove("is-celebrating");
+          if(wasHidden){card.classList.remove("is-settling");void card.offsetWidth;card.classList.add("is-entering")}
+          else if(transitionChanged){card.classList.remove("is-entering");void card.offsetWidth;card.classList.add("is-settling")}
+        }
+        card.dataset.phase=phase;
+        mpLastPhase=phase;mpLastLookup=mpLookup;
+
+        const stateEl=mpEl("mp-state"),titleEl=mpEl("mp-title"),msgEl=mpEl("mp-message"),autoRow=mpEl("mp-auto-row"),reasonEl=mpEl("mp-reason"),testEl=mpEl("mp-result-test"),mailEl=mpEl("mp-mail-pill"),openBtn=mpEl("mp-open"),retryBtn=mpEl("mp-retry-btn"),viewBtn=mpEl("mp-view-btn"),secRow=mpEl("mp-secondary-row"),mapsBtn=mpEl("mp-maps-btn"),calBtn=mpEl("mp-cal-btn"),calMenu=mpEl("mp-cal-menu"),cancelBtn=mpEl("mp-cancel-btn"),waBtn=mpEl("mp-wa-btn"),newBtn=mpEl("mp-new-btn"),footEl=mpEl("mp-foot-note");
+
+        reasonEl.hidden=true;reasonEl.textContent="";
+        testEl.hidden=!(r.mode==="test"&&["test_paid","checkout","processing","creating"].includes(r.payment));
+        mailEl.hidden=!(confirmed&&r.email_sent===true);
+        openBtn.hidden=true;openBtn.removeAttribute("href");
+        retryBtn.hidden=true;
+        viewBtn.hidden=true;
+        secRow.hidden=true;mapsBtn.hidden=true;calBtn.hidden=true;
+        calMenu.hidden=true;calBtn.setAttribute("aria-expanded","false");
+        cancelBtn.hidden=true;cancelBtn.disabled=mpCancelling;
+        waBtn.hidden=true;
+        newBtn.hidden=true;
+        autoRow.hidden=true;
+
+        const link=mpSafeLink(r.checkout);
+        const code=r.code||("SNT-"+String(r.reference||"").replace(/-/g,"").slice(0,8).toUpperCase());
+        const waText=encodeURIComponent("¡Hola, Santino’s! Consulto por mi reserva "+code+(r.service?" ("+r.service+")":"")+".");
+        waBtn.href="https://wa.me/"+MP_WA_PHONE+"?text="+waText;
+
+        if(phase==="success"){
+          if(isTestPaid){
+            stateEl.textContent="PRUEBA APROBADA · SIMULACIÓN";
+            titleEl.textContent="Simulación de pago aprobada";
+            msgEl.textContent="La prueba en sandbox salió bien. No se cobró dinero real, no se ocupó la agenda de producción ni se envió correo al cliente.";
+            testEl.hidden=false;
+            mailEl.hidden=true;
+            mpRenderTicket(r);
+            newBtn.hidden=false;newBtn.textContent="Volver al formulario";
+            footEl.textContent="Modo prueba aislado: no genera turnos ni correos en producción.";
+          }else{
+            stateEl.textContent="RESERVA CONFIRMADA";
+            titleEl.textContent="¡TU TURNO ESTÁ CONFIRMADO!";
+            msgEl.textContent=(r.customer?"¡Hola, "+r.customer+"! ":"¡Hola! ")+"Te esperamos en Santino’s. Guardá tu código de reserva.";
+            mpRenderTicket(r);
+            viewBtn.hidden=false;
+            secRow.hidden=false;mapsBtn.hidden=false;calBtn.hidden=false;
+            const cal=mpCalendarLinks(r);
+            if(cal){mpEl("mp-cal-google").href=cal.google;mpEl("mp-cal-apple").href=cal.apple}
+            newBtn.hidden=false;newBtn.textContent="Hacer otra reserva";
+            footEl.textContent="Av. Pellegrini 1648, Rosario · Consultas por WhatsApp al +54 9 341 680-6705.";
+          }
+        }else if(phase==="rejected"){
+          stateEl.textContent="PAGO RECHAZADO";
+          titleEl.textContent="Pago rechazado";
+          msgEl.textContent=isAttemptRejected?"Tu horario sigue reservado temporalmente. Podés reintentar el pago o cancelar la reserva.":"No se confirmó ningún cobro. Podés reintentar de forma segura o elegir otro horario.";
+          reasonEl.hidden=false;reasonEl.textContent=mpReasonText(r.detail);
+          mpRenderTicket(r);
+          retryBtn.hidden=false;
+          retryBtn.textContent=isAttemptRejected&&link?"Reintentar pago":"Reintentar pago";
+          if(isAttemptRejected&&link){cancelBtn.hidden=false;autoRow.hidden=false;mpEl("mp-auto-text").textContent="Actualización automática"}
+          else{newBtn.hidden=false;newBtn.textContent="Volver a reservar"}
+          footEl.textContent="No se realizó ningún cargo definitivo. Mercado Pago protege los datos de tu tarjeta.";
+        }else if(phase==="cancelled"){
+          stateEl.textContent="RESERVA CANCELADA";
+          titleEl.textContent="Reserva cancelada";
+          msgEl.textContent="Confirmamos que no se realizó ningún cobro y el horario ya quedó liberado.";
+          mpRenderTicket(r);
+          newBtn.hidden=false;newBtn.textContent="Volver a reservar";
+          footEl.textContent="Podés elegir un nuevo día u horario cuando quieras.";
+        }else if(phase==="expired"){
+          stateEl.textContent="PLAZO VENCIDO";
+          titleEl.textContent="Tiempo vencido";
+          msgEl.textContent="Se venció el plazo para completar el pago y el horario volvió a liberarse.";
+          reasonEl.hidden=false;reasonEl.textContent="Si realizaste un pago a último momento, escribinos por WhatsApp antes de reservar otra vez.";
+          mpRenderTicket(r);
+          waBtn.hidden=false;
+          newBtn.hidden=false;newBtn.textContent="Volver a reservar";
+          footEl.textContent="Consultas: +54 9 341 680-6705.";
+        }else if(phase==="review"){
+          stateEl.textContent="REVISIÓN NECESARIA";
+          titleEl.textContent="Estamos revisando tu reserva";
+          msgEl.textContent="Recibimos una actualización que requiere revisión manual del local.";
+          reasonEl.hidden=false;
+          if(r.detail==="pago_tardio_horario_ocupado")reasonEl.textContent="Tu pago se acreditó cuando ese horario ya había sido ocupado por otro cliente. No se superpusieron turnos: escribinos por WhatsApp para reprogramar o gestionar la devolución.";
+          else if(r.detail==="pago_sobre_reserva_cancelada")reasonEl.textContent="Recibimos una acreditación sobre una reserva cancelada. Escribinos por WhatsApp con tu código de reserva para resolverlo.";
+          else if(r.payment==="refunded")reasonEl.textContent="Mercado Pago registra un reembolso sobre esta operación. Consultá al local por el estado de tu turno.";
+          else if(r.payment==="charged_back")reasonEl.textContent="Mercado Pago registra un contracargo en esta operación. Contactá al local.";
+          else reasonEl.textContent="No vuelvas a pagar hasta confirmarlo con Santino’s por WhatsApp.";
+          mpRenderTicket(r);
+          waBtn.hidden=false;
+          newBtn.hidden=false;newBtn.textContent="Volver al inicio";
+          footEl.textContent="Conservá tu código de reserva para una atención más rápida.";
+        }else{
+          // verifying / checkout / processing / creating / local_pending
+          const isLocalPending=r.payment==="local_pending";
+          const showPayActions=!isLocalPending&&r.payment==="checkout"&&link&&(mpReturnHint==="failure"||r.has_activity||((Date.now()-(mpPollStart||Date.now()))>=6000));
+          stateEl.textContent=isLocalPending?"SOLICITUD PENDIENTE":(r.payment==="processing"?"EN PROCESAMIENTO":"VERIFICANDO PAGO");
+          titleEl.textContent=isLocalPending?"Tu solicitud está pendiente":(r.payment==="processing"?"Verificando tu pago":"Estamos verificando tu pago");
+          if(isLocalPending){
+            msgEl.textContent="Tu turno está reservado por 20 minutos esperando confirmación por WhatsApp.";
+            waBtn.hidden=false;
+          }else if(r.payment==="processing"){
+            msgEl.textContent="Mercado Pago está procesando la operación. No cierres ni pagues otra vez; actualizamos automáticamente.";
+            autoRow.hidden=false;mpEl("mp-auto-text").textContent="Actualización automática";
+          }else if(showPayActions){
+            msgEl.textContent="Tu horario sigue reservado temporalmente. Todavía falta completar el pago en Mercado Pago.";
+            autoRow.hidden=false;mpEl("mp-auto-text").textContent="Actualización automática";
+            openBtn.hidden=false;openBtn.href=link;
+            cancelBtn.hidden=false;
+          }else if(r.payment==="creating"){
+            msgEl.textContent="Estamos confirmando la creación de tu orden de pago. No generes una segunda reserva.";
+            autoRow.hidden=false;mpEl("mp-auto-text").textContent="Actualización automática";
+          }else{
+            msgEl.textContent="Consultando el estado real directamente con Mercado Pago…";
+            autoRow.hidden=false;mpEl("mp-auto-text").textContent="Actualización automática";
+          }
+          mpRenderTicket(r);
+          if(r.payment==="checkout"&&link&&!showPayActions&&!mpRevealTimer){
+            mpRevealTimer=setTimeout(()=>{
+              mpRevealTimer=null;
+              if(mpCurrentData?.payment==="checkout"&&!mpCurrentData.has_activity)mpShow(mpCurrentData,false,false);
+            },Math.max(100,6000-(Date.now()-(mpPollStart||Date.now()))));
+          }
+          footEl.textContent="No ingreses datos de tarjetas en esta web. Confirmamos el estado desde el servidor.";
+        }
+
+        if(mpIsHex64(mpLookup)){
+          const nextAnimated=phase==="success"?(shouldCelebrate||alreadyAnimated||movimiento.matches):false;
+          mpWriteStore({lookup:mpLookup,mode:r.mode||mpPollMode,state:r.payment,day:r.day||"",start:r.start,min:r.min||40,updatedAt:Date.now(),animated:nextAnimated});
+        }
+        mpUpdateGuard();
+        if(scroll)card.scrollIntoView({behavior:movimiento.matches?"auto":"smooth",block:"start"});
+      }
+      async function mpCheck(scroll=false,resetStart=false){
+        if(!mpLookup||mpPolling)return;
+        mpPolling=1;
+        if(resetStart||!mpPollStart)mpPollStart=Date.now();
+        try{
+          const endpoint=mpPollMode==="local"?"/api/booking":"/api/mp/status";
+          const r=await api(endpoint,{lookup:mpLookup});
+          mpPollMode=r.mode==="local"?"local":"mp";
+          mpShow(r,scroll,true);
+          const terminal=["paid","test_paid","local_confirmed","failed","cancelled","expired","review","refunded","charged_back"].includes(r.payment);
+          if(terminal){
+            clearTimeout(mpPollTimer);mpPollTimer=null;
+            clearTimeout(mpRevealTimer);mpRevealTimer=null;
+            if(["paid","local_confirmed"].includes(r.payment)&&r.booking==="booked"){
+              if(!r.email_sent&&r.has_email)mpScheduleEmailCheck(r);
+              if(datosAgenda)refrescarDisponibilidad();
+            }else if(["test_paid","failed","cancelled","expired"].includes(r.payment)){
+              if(datosAgenda)refrescarDisponibilidad();
+            }
+          }else{
+            mpScheduleNextPoll();
+          }
+        }catch(e){
+          if(e.status===404){mpClearStore();mpStopTimers();mpLookup="";mpEl("mp-result").hidden=true;mpUpdateGuard();return}
+          mpEl("mp-result").hidden=false;
+          mpEl("mp-auto-row").hidden=false;
+          mpEl("mp-auto-text").textContent="Conexión interrumpida · Reintentando automáticamente";
+          if(!mpCurrentData)mpEl("mp-message").textContent=e.message||"No se pudo consultar el estado. Reintentando automáticamente…";
+          mpScheduleNextPoll();
+        }finally{mpPolling=0}
+      }
+      async function mpCancel(){
+        if(!mpLookup||mpCancelling)return;
+        mpCancelling=true;
+        const btn=mpEl("mp-cancel-btn"),openBtn=mpEl("mp-open");
+        btn.disabled=true;btn.textContent="Cancelando…";openBtn.style.pointerEvents="none";
+        mpSetFeedback("Confirmando cancelación con Mercado Pago…");
+        try{
+          const r=await api("/api/mp/cancel",{lookup:mpLookup});
+          if(r.cancel_denied){
+            mpShow(r,false,true);
+            mpSetFeedback("Hay una operación en curso en Mercado Pago; tu horario sigue protegido.");
+            mpScheduleNextPoll();
+          }else{
+            clearTimeout(mpPollTimer);mpPollTimer=null;
+            clearTimeout(mpRevealTimer);mpRevealTimer=null;
+            mpShow(r,false,true);
+            mpSetFeedback(r.payment==="cancelled"?"Reserva cancelada sin cobros.":"Estado actualizado.");
+            if(datosAgenda)refrescarDisponibilidad();
+          }
+        }catch(e){
+          mpSetFeedback(e.message||"No se pudo confirmar la cancelación. Tu horario sigue reservado.");
+        }finally{
+          mpCancelling=false;
+          btn.disabled=false;btn.textContent="Cancelar reserva";openBtn.style.pointerEvents="";
+        }
+      }
+      async function mpRetry(){
+        if(mpRetrying)return;
+        const link=mpSafeLink(mpCurrentData?.checkout);
+        if(mpCurrentData?.payment==="checkout"&&link){location.assign(link);return}
+        const draft=mpReadDraft();
+        if(!draft||!draft.barber||!draft.service||!draft.day||typeof draft.start!=="number"||!draft.customer||!draft.phone||!draft.email){
+          mpClearStore();mpStopTimers();mpEl("mp-result").hidden=true;mpUpdateGuard();
+          irA(document.getElementById("reservar"));
+          mostrarError("Completá los datos de tu turno para intentar el pago nuevamente.");
+          return;
+        }
+        mpRetrying=true;
+        const btn=mpEl("mp-retry-btn");btn.disabled=true;btn.textContent="Preparando pago…";
+        try{
+          const r=await api("/api/mp/start",{...draft,request_id:crypto.randomUUID()});
+          mpLastPhase="";mpLastLookup="";mpReturnHint="";
+          mpShow(r,true,true);
+          const nextLink=mpSafeLink(r.checkout);
+          if(nextLink){location.assign(nextLink);return}
+          mpPollMode="mp";mpPollStart=Date.now();mpScheduleNextPoll();
+        }catch(e){
+          mpClearStore();mpStopTimers();mpEl("mp-result").hidden=true;mpUpdateGuard();
+          await cargarEquipo(true);
+          irA(document.getElementById("reservar"));
+          mostrarError(e.message||"Ese horario ya no está disponible. Elegí otro para volver a reservar.");
+        }finally{mpRetrying=false;btn.disabled=false;btn.textContent="Reintentar pago"}
+      }
+      function mpResetToBook(){
+        mpStopTimers();mpClearStore();mpLookup="";mpCurrentData=null;mpLastPhase="";mpLastLookup="";mpMailAttempt=0;mpPollStart=0;mpReturnHint="";
+        mpEl("mp-result").hidden=true;mpEl("mp-result").classList.remove("is-celebrating","is-entering","is-settling","is-highlighted");
+        mpUpdateGuard();
+        if(datosAgenda)refrescarDisponibilidad();
+        irA(document.getElementById("reservar"));
       }
       function mpResume(){
-        const u=new URL(location.href),v=u.searchParams.get("payment");let stored="";try{stored=sessionStorage.getItem("santino-mp-lookup")||""}catch{}
-        const t=v||stored;if(!t||!(/^[a-f0-9]{64}$/.test(t)))return;mpLookup=t;mpEl("mp-result").hidden=false;
-        if(v){u.searchParams.delete("payment");["order_id","status","payment_id","collection_status","external_reference"].forEach(k=>u.searchParams.delete(k));history.replaceState(null,"",u.href)}
-        mpCheck(true);let n=0;mpPoll=setInterval(()=>{if(++n>6){clearInterval(mpPoll);mpPoll=null}else mpCheck(false)},7000)
+        const u=new URL(location.href),vPay=u.searchParams.get("payment"),vTurno=u.searchParams.get("turno"),ret=u.searchParams.get("mp_return")||"";
+        if(vPay||vTurno){
+          ["payment","turno","mp_return","order_id","status","payment_id","collection_status","external_reference","preference_id","merchant_order_id","site_id","processing_mode"].forEach(k=>u.searchParams.delete(k));
+          history.replaceState(null,"",u.href);
+        }
+        const stored=mpReadStore();
+        if(vPay&&mpIsHex64(vPay)){
+          mpLookup=vPay;mpPollMode="mp";mpReturnHint=["success","pending","failure"].includes(ret)?ret:"";
+          mpMailAttempt=0;mpPollStart=Date.now();mpLastPhase="";mpLastLookup="";
+          mpShow({payment:"verifying",mode:"mp",lookup:mpLookup,service:null},true,false);
+          mpCheck(true,true);
+          return;
+        }
+        if(vTurno&&mpIsHex64(vTurno)){
+          mpLookup=vTurno;mpPollMode="local";mpReturnHint="";
+          mpMailAttempt=0;mpPollStart=Date.now();mpLastPhase="";mpLastLookup="";
+          mpShow({payment:"verifying",mode:"local",lookup:mpLookup,service:null},true,false);
+          mpCheck(true,true);
+          return;
+        }
+        if(stored&&!mpStoreExpired(stored)){
+          mpLookup=stored.lookup;mpPollMode=stored.mode==="local"?"local":"mp";mpReturnHint="";
+          mpMailAttempt=0;mpPollStart=Date.now();mpLastPhase="";mpLastLookup="";
+          mpCheck(false,true);
+          return;
+        }
+        if(stored)mpClearStore();
+        mpUpdateGuard();
       }
       document.querySelectorAll('input[name="pay-method"]').forEach(e=>e.addEventListener("change",()=>{retryRequest=null;mpUpdateChoice()}));
-      mpEl("mp-check").addEventListener("click",()=>mpCheck(false));
+      window.addEventListener("scroll",mpSyncViewportBar,{passive:true});
+      window.addEventListener("resize",mpSyncViewportBar,{passive:true});
+      mpEl("mp-cancel-btn").addEventListener("click",mpCancel);
+      mpEl("mp-retry-btn").addEventListener("click",mpRetry);
+      mpEl("mp-new-btn").addEventListener("click",mpResetToBook);
+      mpEl("mp-guard-open").addEventListener("click",()=>{
+        const s=mpReadStore();
+        if(s&&mpIsHex64(s.lookup)){mpLookup=s.lookup;mpPollMode=s.mode==="local"?"local":"mp";mpCheck(true,true)}
+      });
+      mpEl("mp-cal-btn").addEventListener("click",()=>{
+        const menu=mpEl("mp-cal-menu"),open=menu.hidden;
+        menu.hidden=!open;mpEl("mp-cal-btn").setAttribute("aria-expanded",String(open));
+      });
+      mpEl("mp-view-btn").addEventListener("click",async()=>{
+        const card=mpEl("mp-result");
+        card.scrollIntoView({behavior:movimiento.matches?"auto":"smooth",block:"start"});
+        if(!movimiento.matches){card.classList.remove("is-highlighted");void card.offsetWidth;card.classList.add("is-highlighted");setTimeout(()=>card.classList.remove("is-highlighted"),1100)}
+        if(!mpIsHex64(mpLookup))return;
+        const shareUrl=location.origin+"/?turno="+encodeURIComponent(mpLookup);
+        try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareUrl);mpSetFeedback("Enlace de tu turno copiado.");return}}catch{}
+        mpSetFeedback("Este es tu comprobante de turno.");
+      });
 
       const barberOffers=(b,id)=>!b.service_ids||b.service_ids.split(',').includes(id);
       const barberGrid=document.getElementById('barber-grid'),barberHint=document.getElementById('barber-hint');let barberRenderKey='';
@@ -2231,14 +2857,14 @@ input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-e
         try{
           const ws=socket=new WebSocket('wss://'+location.host+'/api/live');
           ws.onopen=()=>{estado('Agenda conectada en tiempo real.');refrescarDisponibilidad()};
-          ws.onmessage=e=>{if(e.data==='pong'){clearTimeout(pongTimer);pongTimer=null}if(e.data==='refresh'&&!enviando&&!retryRequest)cargarEquipo(true)};
+          ws.onmessage=e=>{if(e.data==='pong'){clearTimeout(pongTimer);pongTimer=null}if(e.data==='refresh'&&!enviando&&!retryRequest){cargarEquipo(true);if(mpLookup&&(mpPollTimer||mpMailTimer||["checkout","processing","creating"].includes(mpCurrentData?.payment)||(mpCurrentData?.has_email&&!mpCurrentData?.email_sent)))mpCheck(false,false)}};
           ws.onerror=()=>ws.close();
           ws.onclose=()=>{if(socket===ws){socket=null;clearTimeout(pongTimer);pongTimer=null;estado(navigator.onLine?'Reconectando agenda…':'Sin internet');setTimeout(conectar,2500)}};
         }catch(_){}
       }
-      window.addEventListener('online',()=>{if(retryRequest){btnReservar.disabled=false;estado('Volvé a tocar Reservar para verificar la solicitud anterior.')}else cargarEquipo(true)});
+      window.addEventListener('online',()=>{if(retryRequest){btnReservar.disabled=false;estado('Volvé a tocar Reservar para verificar la solicitud anterior.')}else cargarEquipo(true);if(mpLookup&&["checkout","processing","creating"].includes(mpCurrentData?.payment))mpCheck(false,false)});
       window.addEventListener('offline',()=>{estado('Sin internet');btnReservar.disabled=true});
-      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!enviando&&!retryRequest)cargarEquipo(true)});
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!enviando&&!retryRequest){cargarEquipo(true);if(mpLookup&&["checkout","processing","creating"].includes(mpCurrentData?.payment))mpCheck(false,false)}});
       setInterval(()=>{if(document.hidden||enviando||retryRequest||location.protocol!=='https:')return;if(!datosAgenda||socket?.readyState!==1||Date.now()-lastPublic>40000)cargarEquipo(true);if(socket?.readyState===1&&!pongTimer){try{socket.send('ping');pongTimer=setTimeout(()=>socket?.close(),6500)}catch(_){socket?.close()}}},12000);
 
       const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -2720,24 +3346,36 @@ input[type="date"]::-webkit-datetime-edit,input[type="time"]::-webkit-datetime-e
         mensajeError.classList.remove('is-visible');
         avisoCambio.classList.remove('is-visible');
 
-        const nombre=campoNombre.value.trim(), telefono=campoTelefono.value.trim();
+        const nombre=campoNombre.value.trim(), telefono=campoTelefono.value.trim(), email=mpEl("mp-email").value.trim();
         if(!nombre||!telefono){mostrarError('Ingresá tu nombre y teléfono.');return;}
+        if(!email||!mpEl("mp-email").checkValidity()){mostrarError('Ingresá un correo electrónico válido para enviarte la confirmación de tu turno.');mpEl("mp-email").focus();return;}
+        const existingStore=mpReadStore();
+        const online=mpSelected();
+        if(online&&existingStore&&!mpStoreExpired(existingStore)&&["checkout","processing","creating"].includes(existingStore.state)&&existingStore.mode!=="local"&&!retryRequest){
+          mpLookup=existingStore.lookup;mpPollMode="mp";
+          mpCheck(true,true);
+          mostrarError('Ya tenés una reserva pendiente de pago. Podés continuar pagando o cancelarla arriba antes de crear otra.');
+          return;
+        }
         enviando=true;btnReservar.disabled=true;
         try{
-          const online=mpSelected(),email=mpEl("mp-email").value.trim();
-          if(online&&(!email||!mpEl("mp-email").checkValidity())){mostrarError("Ingresá un correo electrónico válido para Mercado Pago.");return}
-          const payload={barber:campoBarbero.value,service:servicioSeleccionado,day:formatearISO(fecha),start:aMin(horaSeleccionada),customer:nombre,phone:telefono,...(online?{email}:{})};
+          const payload={barber:campoBarbero.value,service:servicioSeleccionado,day:formatearISO(fecha),start:aMin(horaSeleccionada),customer:nombre,phone:telefono,email};
+          mpWriteDraft(payload);
           const signature=JSON.stringify({...payload,metodo:online?'mp':'local'});if(!retryRequest||retryRequest.signature!==signature)retryRequest={signature,id:crypto.randomUUID()};
           if(online){
             const r=await api('/api/mp/start',{...payload,request_id:retryRequest.id});
-            mpShow(r,true);const link=mpSafeLink(r.checkout);
+            mpLastPhase="";mpLastLookup="";mpReturnHint="";mpMailAttempt=0;mpPollMode="mp";
+            mpShow(r,true,true);const link=mpSafeLink(r.checkout);
             if(link){retryRequest=null;location.assign(link);return}
             if(r.payment!=="creating")retryRequest=null;
             if(r.message)mpEl("mp-message").textContent=r.message;
+            mpPollStart=Date.now();mpScheduleNextPoll();
             return;
           }
           const r=await api('/api/request',{...payload,request_id:retryRequest.id});retryRequest=null;
-          const lineas=['¡Hola, Santino’s! Envié esta solicitud de turno:','• Referencia: '+r.reference,'• Barbero: '+r.barber,'• Servicio: '+r.service+' ($ '+r.price.toLocaleString('es-AR')+')','• Día: '+r.day.split('-').reverse().join('/'),'• Hora: '+aHora(r.start)+' hs','• Duración: '+r.min+' min','• Nombre: '+nombre,'','¿Me confirman la solicitud? ¡Gracias!'];
+          const code=r.code||('SNT-'+String(r.reference||'').replace(/-/g,'').slice(0,8).toUpperCase());
+          const turnLine=r.lookup?['• Ver mi turno: '+location.origin+'/?turno='+r.lookup]:[];
+          const lineas=['¡Hola, Santino’s! Envié esta solicitud de turno:','• Código: '+code,'• Referencia: '+r.reference,'• Barbero: '+r.barber,'• Servicio: '+r.service+' ($ '+r.price.toLocaleString('es-AR')+')','• Día: '+r.day.split('-').reverse().join('/'),'• Hora: '+aHora(r.start)+' hs','• Duración: '+r.min+' min','• Nombre: '+nombre,...turnLine,'','¿Me confirman la solicitud? ¡Gracias!'];
           const mensaje=lineas.join('\n');
           previewWhatsapp.textContent=mensaje;
           linkAbrirWhatsapp.href='https://wa.me/'+TELEFONO_BARBERIA+'?text='+encodeURIComponent(mensaje);
