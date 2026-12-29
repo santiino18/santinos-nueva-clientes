@@ -35,6 +35,7 @@ test("worker serves actual review UI, no production fixture, token uses fragment
  assert.equal(html.match(/id="sg-dialog"/g).length,1);assert.equal(html.match(/id="santino-guide-js"/g).length,1);assert(html.includes('id="opiniones"'));assert(html.includes('id="rv-form"'));assert(html.includes('id="santino-reviews-js"'));
  assert(html.includes('#opinar='));assert(html.includes('history.replaceState'));assert(html.includes('textContent=text'));
  assert(!html.includes("EJEMPLOS FICTICIOS"));assert(!html.includes("Demo 01"));
+ assert(html.includes('r.name||"Cliente anónimo"'));assert(html.includes('el("rv-summary").hidden=!hasOpinions'));assert(html.includes("vacío = anónimo"));assert(html.includes("https://wa.me/5493416806705?text="));
  const cfg=JSON.parse(readFileSync(new URL("../wrangler.jsonc",import.meta.url),"utf8"));
  assert.deepEqual(cfg.durable_objects.bindings.find(x=>x.name==="REVIEWS"),{name:"REVIEWS",class_name:"SantinoReviews",script_name:"santinos-nueva"});
 });
