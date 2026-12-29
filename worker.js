@@ -4,5 +4,7 @@ import {serve} from "./routing.js";
 import {injectTutorial} from "./tutorial.js";
 import {prioritizeCatalog} from "./catalog-order.js";
 import {useBookingMessage} from "./booking-message.js";
-const customerPage=injectTutorial(prioritizeCatalog(useBookingMessage(html)).replace("</main>",reviewsHTML+"</main>"));
+import {fastPaymentUX} from "./payment-ux.js";
+import {reduceClientLoad} from "./client-load.js";
+const customerPage=injectTutorial(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(html)))).replace("</main>",reviewsHTML+"</main>"));
 export default {fetch(req,env){return serve(req,env,"client",customerPage)}};
