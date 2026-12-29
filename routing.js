@@ -1,8 +1,9 @@
+import {serveAsset} from "./assets.js";
 // Each Worker chooses a constant role in its own entry point; incoming headers cannot change it.
 const rules={
- owner:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live"],POST:["/api/login","/api/logout","/api/book","/api/staff","/api/appointment"]},
- staff:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live"],POST:["/api/login","/api/logout","/api/book","/api/appointment"]},
- client:{GET:["/api/public","/api/slots","/api/live"],POST:["/api/request","/api/ai","/api/mp/start","/api/mp/status"]}
+ owner:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live","/api/calendar.ics"],POST:["/api/login","/api/logout","/api/book","/api/staff","/api/appointment","/api/attendance","/api/ai","/api/mp/webhook","/api/mp/check"]},
+ staff:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live"],POST:["/api/login","/api/logout","/api/book","/api/appointment","/api/attendance","/api/ai"]},
+ client:{GET:["/api/public","/api/slots","/api/live","/api/calendar.ics"],POST:["/api/request","/api/ai","/api/mp/start","/api/mp/status","/api/mp/cancel","/api/booking"]}
 };
 export const allowedRoute=(site,path,method)=>Boolean(rules[site]?.[method]?.includes(path));
 export const scopeHeader="x-santino-internal-site";
@@ -12,6 +13,8 @@ const htmlHeaders={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no
 export async function serve(req,env,site,html){
   const u=new URL(req.url);
   if(u.protocol!=="https:")return json({error:"Usá HTTPS."},403);
+  const asset=serveAsset(u.pathname,req.method);
+  if(asset)return asset;
   if(u.pathname.startsWith("/api/")){
     if(!allowedRoute(site,u.pathname,req.method))return json({error:"Esta función no pertenece a este sitio."},404);
     if(req.method==="POST"||u.pathname==="/api/live"){
