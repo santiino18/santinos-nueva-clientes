@@ -17,7 +17,7 @@ const today='2026-12-29';
 const team={barbers:[{id:'sample',name:'Barbero demo',days:'2,3,4,5,6',opening:660,closing:1200,sat_opening:690,saturday:1290}],today,maxDate:'2027-02-01',payments:{enabled:true,mode:'live'},email:{enabled:false}};
 try{
 for(const screen of [
-  {name:'iPhone',viewport:{width:390,height:844},isMobile:true,hasTouch:true},
+  {name:'iPhone Safari',viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1'},
   {name:'Android pequeño',viewport:{width:320,height:650},isMobile:true,hasTouch:true},
   {name:'Desktop / teclado',viewport:{width:1366,height:768}}
 ]){
@@ -60,21 +60,49 @@ for(const screen of [
   await page.locator('#sg-prev').click();
   assert.match(await page.locator('#sg-title').textContent(),/Soy Santino IA/);
   const snapshots=[];
+  const targets=[
+    ['#card-foto-mullet','#titulo-servicios'],
+    ['#barber-grid .barber-card','#barber-grid','#campo-dia','#label-paso-hora'],
+    ['#campo-nombre'],
+    ['#mp-choice-wrap .mp-option','#btn-reservar','#barra-inferior'],
+    ['#mp-view-btn','#mp-result']
+  ];
   for(let i=1;i<=5;i++){
     await page.locator('#sg-next').click();
     assert.equal(await page.locator('#sg-progress').getAttribute('aria-valuenow'),String(i));
     assert.equal(await page.locator('#sg-title').evaluate(el=>el===document.activeElement),true);
-    await page.waitForTimeout(80);
-    const layout=await page.evaluate(()=>{
+    if(name.startsWith('iPhone')&&i===2)await page.setViewportSize({width:390,height:750});
+    await page.waitForTimeout(420);
+    const layout=await page.evaluate(selectors=>{
       const d=document.getElementById('sg-dialog'),p=document.getElementById('sg-panel').getBoundingClientRect();
-      const h=document.getElementById('sg-hole').getBoundingClientRect();
-      return {w:d.clientWidth,h:d.clientHeight,card:[p.left,p.top,p.right,p.bottom],spot:d.classList.contains('sg-spot'),hole:[h.left,h.top,h.right,h.bottom]};
-    });
-    assert.ok(layout.card[0]>=0&&layout.card[1]>=0&&layout.card[2]<=layout.w+1&&layout.card[3]<=layout.h+1,JSON.stringify(layout));
+      const hole=document.getElementById('sg-hole'),h=hole.getBoundingClientRect();
+      const direction=document.getElementById('sg-direction');
+      const el=selectors.map(s=>document.querySelector(s)).find(e=>e&&!e.closest('[hidden]')&&e.getBoundingClientRect().width>4&&e.getBoundingClientRect().height>4&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none');
+      const r=el?.getBoundingClientRect(),vv=window.visualViewport;
+      const corners=e=>['borderTopLeftRadius','borderTopRightRadius','borderBottomRightRadius','borderBottomLeftRadius'].map(x=>getComputedStyle(e)[x]);
+      return {w:d.clientWidth,h:d.clientHeight,card:[p.left,p.top,p.right,p.bottom],
+        spot:d.classList.contains('sg-spot'),context:d.classList.contains('sg-context'),
+        hole:[h.left,h.top,h.right,h.bottom],target:r?[r.left,r.top,r.right,r.bottom]:null,
+        holeDisplay:getComputedStyle(hole).display,directionHidden:direction.hidden,
+        holeRadius:corners(hole),targetRadius:el?corners(el):null,
+        visual:vv?[vv.offsetLeft,vv.offsetTop,vv.offsetLeft+vv.width,vv.offsetTop+vv.height]:[0,0,d.clientWidth,d.clientHeight]};
+    },targets[i-1]);
+    assert.ok(layout.card[0]>=layout.visual[0]-1&&layout.card[1]>=layout.visual[1]-1&&layout.card[2]<=layout.visual[2]+1&&layout.card[3]<=layout.visual[3]+1,JSON.stringify(layout));
+    if(name.startsWith('iPhone')){
+      assert.equal(layout.spot,false,'iOS must never show a cut-out');
+      assert.equal(layout.holeDisplay,'none');
+    }
     if(layout.spot){
       assert.ok(layout.hole[3]+13<=layout.card[1]||layout.hole[1]-13>=layout.card[3],JSON.stringify(layout));
+      assert.ok(layout.target&&layout.target.every((n,j)=>Math.abs(n-layout.hole[j])<=.75),JSON.stringify(layout));
+      assert.deepEqual(layout.holeRadius,layout.targetRadius);
     }
-    snapshots.push(layout.spot);
+    if(layout.context){
+      assert.equal(layout.directionHidden,false);
+      assert.equal(layout.holeDisplay,'none');
+      assert.ok(layout.target&&(Math.min(layout.target[3],layout.visual[3])+13<=layout.card[1]||Math.max(layout.target[1],layout.visual[1])-13>=layout.card[3]),JSON.stringify(layout));
+    }
+    snapshots.push(layout.spot||layout.context);
     if(process.env.TOUR_SCREEN_DIR&&i===1)await page.screenshot({path:process.env.TOUR_SCREEN_DIR+'/'+name.split(' ')[0]+'.png'});
   }
   assert.ok(snapshots.slice(0,4).filter(Boolean).length>=3,JSON.stringify(snapshots));
