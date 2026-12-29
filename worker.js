@@ -8,5 +8,6 @@ import {fastPaymentUX} from "./payment-ux.js";
 import {reduceClientLoad} from "./client-load.js";
 import {readableUI} from "./readable-ui.js";
 import {paymentRedirectUI} from "./payment-redirect.js";
-const customerPage=paymentRedirectUI(readableUI(injectTutorial(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(html)))).replace("</main>",reviewsHTML+"</main>"))));
+import {holidayClientUI} from "./holiday-client.js";
+const customerPage=holidayClientUI(paymentRedirectUI(readableUI(injectTutorial(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(html)))).replace("</main>",reviewsHTML+"</main>")))));
 export default {fetch(req,env){return serve(req,env,"client",customerPage)}};
