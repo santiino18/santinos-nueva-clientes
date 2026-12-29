@@ -48,6 +48,34 @@ const wranglerRaw = readFileSync(new URL("../wrangler.jsonc", import.meta.url), 
   console.log("PASS: HTML integrity & reduced motion");
 }
 
+// 3b. Sobre nosotros editorial section checks
+{
+  assert.ok(html.includes('id="nosotros"'), "Missing #nosotros section");
+  assert.ok(html.includes('id="btn-ir-nosotros"'), "Missing hero anchor #btn-ir-nosotros");
+  assert.ok(html.includes('id="btn-nosotros-reservar"'), "Missing #btn-nosotros-reservar CTA");
+  assert.ok(html.includes('src="/assets/logo.jpg"'), "Missing official logo /assets/logo.jpg");
+  assert.ok(html.includes('src="/assets/salon.jpg"'), "Missing salon photo /assets/salon.jpg");
+  assert.ok(
+    html.includes("En Santino’s creemos que un corte es parte de tu identidad. Combinamos precisión, estilo y atención personalizada para que encuentres el look que va con vos."),
+    "Missing exact base copy paragraph 1"
+  );
+  assert.ok(
+    html.includes("Desde fades y mullets hasta barba y mechas, elegí tu servicio y reservá con nuestro equipo en Av. Pellegrini 1648, Rosario."),
+    "Missing exact base copy paragraph 2"
+  );
+  const aboutStart = html.indexOf('id="nosotros"');
+  const aboutEnd = html.indexOf('id="servicios"', aboutStart);
+  assert.ok(aboutStart > 0 && aboutEnd > aboutStart, "Could not bound #nosotros section");
+  const aboutSlice = html.slice(aboutStart, aboutEnd);
+  assert.ok(!/premiad|galardon|\+\d+\s*clientes|\d+\s*a[ñn]os de experiencia|desde 20\d{2}/i.test(aboutSlice), "No invented awards, years, or client counts allowed");
+  for (const sid of ["taper", "mullet", "barba", "mechas"]) {
+    assert.ok(aboutSlice.includes(`data-about-service="${sid}"`), `Missing lookbook tile for ${sid}`);
+  }
+  assert.ok(html.includes('id="sobre-nosotros-style"') && html.includes('id="sobre-nosotros-js"'), "Missing scoped style/script for #nosotros");
+  assert.ok(!/2756955|275-6955|275\s+6955/.test(html), "Old WhatsApp number must not appear in clientes-horarios.html");
+  console.log("PASS: Sobre nosotros section integrity, exact copy, and zero old phone refs");
+}
+
 // 4. Isolated execution of mpShow state rendering logic extracted from clientes-horarios.html
 {
   const startMarker = "function mpShow(r,scroll=false,allowCelebrate=true){";
