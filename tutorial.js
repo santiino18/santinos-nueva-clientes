@@ -3,47 +3,66 @@
 const style = `
 <style id="santino-guide-style">
 #sg-help{font-size:.75rem;font-family:inherit;cursor:pointer;min-height:44px;letter-spacing:inherit}
-#sg-help:focus-visible,#sg-dialog button:focus-visible,#sg-title:focus-visible{outline:3px solid #c8ff3d;outline-offset:4px}
+#sg-help:focus-visible{outline:2px solid #c8ff3d;outline-offset:2px}
 html.sg-active{scroll-behavior:auto!important}
 #sg-dialog:not([open]){display:none}
 #sg-dialog[open]{display:block;position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;color:#f5f2eb;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box}
 #sg-dialog::backdrop{background:transparent}
-#sg-shade{position:absolute;inset:0;background:rgba(0,0,0,.76);pointer-events:none}
+#sg-shade{position:absolute;inset:0;background:rgba(0,0,0,.78);pointer-events:none}
 #sg-dialog.sg-spot #sg-shade{background:transparent}
-#sg-hole{display:none;position:absolute;border:2px solid #c8ff3d;border-radius:14px;box-shadow:0 0 0 180vmax rgba(0,0,0,.73),0 0 0 5px rgba(200,255,61,.18);pointer-events:none;box-sizing:border-box}
+/* A clean cut-out, not a new outline around an already outlined control. */
+#sg-hole{display:none;position:absolute;border:0;border-radius:14px;box-shadow:0 0 0 180vmax rgba(0,0,0,.78);pointer-events:none;box-sizing:border-box}
 #sg-dialog.sg-spot #sg-hole{display:block}
-#sg-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(94%,460px);max-height:calc(100% - 24px);max-height:min(calc(100dvh - 28px),420px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:18px 18px 16px;color:#f5f2eb;background:linear-gradient(154deg,#202119,#12130f 72%);border:1px solid #626b41;border-radius:18px;box-shadow:0 14px 48px #000b;font-family:inherit}
+#sg-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(94%,454px);max-height:calc(100% - 24px);max-height:min(calc(100dvh - 28px),410px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:18px 20px 16px;color:#f5f2eb;background:linear-gradient(142deg,#282c1c 0%,#151711 43%,#10110e 100%);border:0;border-radius:22px;box-shadow:0 18px 60px #000a;font-family:var(--font-sans,Jost,system-ui,sans-serif)}
 #sg-dialog.sg-top #sg-panel{bottom:auto;top:max(12px,env(safe-area-inset-top))}
 #sg-dialog.sg-center #sg-panel{bottom:auto;top:50%;transform:translate(-50%,-50%)}
-#sg-panel .sg-brand{display:flex;align-items:center;gap:8px;color:#c8ff3d;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-#sg-panel .sg-brand img{width:28px;height:28px;object-fit:contain;border-radius:5px}
-#sg-count{margin-left:auto;white-space:nowrap;color:#e8e5df;letter-spacing:.05em}
-#sg-progress{height:3px;margin:11px 0 14px;background:#414532;border-radius:3px;overflow:hidden}
-#sg-progress span{height:100%;width:0%;display:block;background:#c8ff3d;transition:width .18s ease-out}
-#sg-title{margin:0!important;font-size:clamp(23px,5vw,30px)!important;color:#f5f2eb!important;line-height:1.1!important;font-weight:800;letter-spacing:-.02em}
-#sg-copy{margin:9px 0 0;color:#e8e5df;font-size:14px;line-height:1.46}
-#sg-sample{margin:10px 0 0;padding:9px 12px;border:1px dashed #737a59;border-radius:9px;color:#d7e1c3;font-size:12px}
-#sg-note{margin:12px 0 0;color:#b4bf9d;font-size:11px;line-height:1.35}
-#sg-controls{display:flex;align-items:center;gap:8px;margin-top:14px}
-#sg-panel button{min-height:44px;padding:9px 12px;border:1px solid #626b41;border-radius:10px;background:#22251c;color:#f5f2eb;font-size:13px;line-height:1.15;font-weight:700;font-family:inherit;cursor:pointer}
-#sg-panel #sg-next{margin-left:auto;min-width:106px;background:#c8ff3d;color:#11140a;border-color:#c8ff3d;font-weight:800}
-#sg-panel #sg-skip{padding-inline:9px;color:#dfebcf;background:transparent;border-color:transparent;text-decoration:underline}
+#sg-panel .sg-brand{display:flex;align-items:center;gap:11px;min-width:0}
+#sg-avatar{width:50px;height:50px;flex:none;display:grid;place-items:center;position:relative;color:#c8ff3d;background:#313b1b;border:0;border-radius:17px;box-shadow:inset 0 0 18px #c8ff3d12}
+#sg-avatar svg{width:29px;height:29px;transform-origin:center}
+#sg-avatar::after{content:'';position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:#c8ff3d;box-shadow:0 0 12px #c8ff3d80}
+#sg-panel .sg-voice{min-width:0;flex:1;line-height:1.15}
+#sg-panel .sg-overline{display:block;font-weight:650;font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:#c8ff3d}
+#sg-panel .sg-speaker{display:block;margin-top:4px;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:19px;color:#f5f2eb;letter-spacing:.025em}
+#sg-count{align-self:start;white-space:nowrap;color:#d6dfbf;font-size:10px;letter-spacing:.08em;font-weight:700;margin-top:2px}
+#sg-progress{height:3px;margin:13px 0 14px;background:#3d4430;border-radius:4px;overflow:hidden}
+#sg-progress span{height:100%;width:0%;display:block;background:#c8ff3d;transition:width .2s ease-out}
+#sg-title{margin:0!important;color:#f5f2eb!important;line-height:1.02!important;letter-spacing:0;outline:none!important}
+#sg-title-main{display:block;font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(29px,7.6vw,42px);font-weight:400;letter-spacing:.018em;text-transform:uppercase;line-height:1.05;overflow-wrap:break-word}
+#sg-title-accent{display:block;margin:3px 0 0;font-family:var(--font-serif,'Bodoni Moda',Didot,Georgia,serif);font-weight:500;font-style:italic;font-size:clamp(22px,5.8vw,31px);line-height:1.05;color:#c8ff3d;text-transform:none;overflow-wrap:break-word}
+#sg-copy{margin:11px 0 0;color:#f2f1e9;font:500 15px/1.48 var(--font-sans,Jost,system-ui,sans-serif)}
+#sg-sample{margin:10px 0 0;color:#c8ff3d;font-size:12px;font-weight:600;line-height:1.35}
+#sg-note{margin:11px 0 0;color:#bdc6aa;font-size:11px;line-height:1.3;letter-spacing:.015em}
+#sg-controls{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:13px}
+#sg-panel button{min-height:44px;padding:9px 12px;border:0;border-radius:11px;background:#2b3022;color:#f5f2eb;font-size:13px;line-height:1.15;font-weight:650;font-family:inherit;cursor:pointer}
+#sg-panel button:focus-visible{outline:2px solid #f5f2eb;outline-offset:-4px}
+#sg-panel #sg-next{margin-left:auto;min-width:112px;background:#c8ff3d;color:#10130a;font-weight:800}
+#sg-panel #sg-next:focus-visible{outline-color:#14170d}
+#sg-panel #sg-skip{padding-inline:4px;color:#d5dcc7;background:transparent;font-size:12px;text-decoration:underline;text-underline-offset:3px}
 #sg-panel [hidden]{display:none!important}
-#sg-panel.sg-enter{animation:sg-arrive .22s ease-out}
-@keyframes sg-arrive{from{opacity:.65;filter:brightness(.8)}to{opacity:1;filter:brightness(1)}}
-@media(max-width:350px){#sg-panel{padding:14px 12px}#sg-controls{gap:4px}#sg-panel button{padding:8px;font-size:12px}#sg-panel #sg-next{min-width:92px}}
-@media(prefers-reduced-motion:reduce){#sg-panel,#sg-progress span{animation:none!important;transition:none!important}}
+#sg-panel.sg-enter #sg-avatar svg{animation:sg-speak .84s ease-in-out 2}
+#sg-panel.sg-enter #sg-avatar::after{animation:sg-blink .78s ease-in-out 2}
+#sg-panel.sg-enter #sg-title,#sg-panel.sg-enter #sg-copy{animation:sg-reveal .28s ease-out both}
+@keyframes sg-speak{0%,100%{transform:rotate(-6deg) scale(.96)}50%{transform:rotate(9deg) scale(1.13)}}
+@keyframes sg-blink{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sg-reveal{from{opacity:.64;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media(max-width:350px){#sg-panel{padding:15px 13px 13px}#sg-avatar{width:44px;height:44px;border-radius:14px}#sg-controls{gap:4px}#sg-panel button{padding:8px;font-size:12px}#sg-panel #sg-next{min-width:92px}#sg-title-main{font-size:28px}#sg-title-accent{font-size:22px}#sg-copy{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#sg-panel,#sg-panel *,#sg-panel *::after,#sg-progress span{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>`;
 
 const markup = `
 <dialog id="sg-dialog" class="sg-center" aria-labelledby="sg-title" aria-describedby="sg-copy sg-note">
   <div id="sg-shade" aria-hidden="true"></div><div id="sg-hole" aria-hidden="true"></div>
   <div id="sg-panel">
-    <div class="sg-brand"><img src="/assets/logo.jpg" alt="" width="28" height="28"> GUÍA / SANTINO’S <span id="sg-count"></span></div>
-    <div id="sg-progress" role="progressbar" aria-label="Progreso del tutorial" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span></span></div>
-    <h2 id="sg-title" tabindex="-1">¡Bienvenido a Santino’s!</h2>
+    <div class="sg-brand">
+      <!-- Same visual identity as #sai-trigger / Tu asesor de estilo; no separate AI service. -->
+      <span id="sg-avatar" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l3.5 9.5L29 16l-9.5 3.5L16 29l-3.5-9.5L3 16l9.5-3.5L16 3Z"/><path d="M25 3v6M22 6h6M7 24v5M4.5 26.5h5"/></svg></span>
+      <span class="sg-voice"><span class="sg-overline">SANTINO / IA · GUÍA RÁPIDA</span><span class="sg-speaker">Tu asesor de estilo</span></span>
+      <span id="sg-count"></span>
+    </div>
+    <div id="sg-progress" role="progressbar" aria-label="Progreso del tutorial" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span></span></div>
+    <h2 id="sg-title" tabindex="-1"><span id="sg-title-main">¡Hola!</span> <em id="sg-title-accent">Soy Santino IA.</em></h2>
     <p id="sg-copy"></p><p id="sg-sample" hidden></p>
-    <p id="sg-note">Es una demostración: no modifica tu turno ni hace ningún cobro.</p>
+    <p id="sg-note">Guía prearmada · No reserva ni cobra.</p>
     <div id="sg-controls"><button type="button" id="sg-skip">Saltar tutorial</button><button type="button" id="sg-prev" hidden>Atrás</button><button type="button" id="sg-next">Empezar</button></div>
   </div>
 </dialog>`;
@@ -58,20 +77,17 @@ const browserScript = String.raw`;(function guide() {
   const panel=get('sg-panel');
   const hero=document.querySelector('.hero-badges');
   if(!modal||!panel||!hero||typeof modal.showModal!=='function')return;
-  const welcome={title:'¡Bienvenido a Santino’s!',copy:'Tu próximo corte empieza acá. En este recorrido te mostramos las opciones reales de la web para reservar con confianza.'};
+  const welcome={title:'¡Hola!',accent:'Soy Santino IA.',copy:'Te acompaño a sacar tu turno. Mirá cómo se hace en cinco pasos, sin reservar de verdad.'};
   const steps=[
-    {title:'Elegí tu servicio',copy:'En el catálogo vas a ver cada corte, su precio y cuánto tarda. Elegí el que más te guste.',targets:['#card-foto-corte','#titulo-servicios']},
-    {title:'Elegí tu barbero',copy:'Seleccioná al integrante del equipo que prefieras o Cualquiera disponible para ver todas las opciones.',targets:['#barber-grid .barber-card','#barber-grid','#barber-hint']},
-    {title:'Buscá un día',copy:'Elegí una fecha en los días disponibles o con el calendario.',targets:['#pildoras-dias button','#campo-dia']},
-    {title:'Elegí el horario',copy:'Los horarios se cargan en vivo según el servicio, el día y el barbero. Solo se puede elegir un horario disponible.',targets:['#contenedor-horas button','#label-paso-hora']},
-    {title:'Completá tus datos',copy:'En la reserva real vas a escribir tu nombre, teléfono y correo. No tenés que ingresar nada durante este tutorial.',targets:['#campo-nombre']},
-    {title:'Elegí cómo pagar',copy:'Podés solicitar el turno para confirmar por WhatsApp y pagar en el local, o elegir Mercado Pago cuando esté habilitado.',targets:['#mp-choice-wrap .mp-option','#barra-inferior']},
-    {title:'Reservá con un toque',copy:'Revisá el servicio, fecha, hora y precio. Solo al tocar Reservar fuera de esta guía se enviará tu solicitud o se iniciará el pago que elegiste.',targets:['#btn-reservar']},
-    {title:'Consultá tu turno',copy:'Una vez enviada una reserva, la pantalla de estado muestra el resultado y las opciones disponibles. Guardá el enlace de tu turno; confirmá por WhatsApp si corresponde.',targets:['#mp-view-btn','#mp-result'],sample:'Ejemplo de lo que vas a ver después: Ver mi turno · Estado de tu reserva'}
+    {title:'Elegí el corte.',accent:'Tu estilo, tus reglas.',copy:'Mirá el catálogo: cada servicio tiene su precio y duración. Elegí el que más te guste.',targets:['#card-foto-mullet','#titulo-servicios']},
+    {title:'Armá tu turno.',accent:'El momento es tuyo.',copy:'Elegí barbero o Cualquiera disponible. Después marcá día y horario libre.',targets:['#barber-grid .barber-card','#barber-grid','#campo-dia','#label-paso-hora']},
+    {title:'Tus datos.',accent:'Así de simple.',copy:'En la reserva real, completá tu nombre, teléfono y correo. Nada más.',targets:['#campo-nombre']},
+    {title:'Confirmá.',accent:'A un toque.',copy:'Pagá en el local y confirmá por WhatsApp, o elegí Mercado Pago si está disponible. Tocá Reservar.',targets:['#mp-choice-wrap .mp-option','#btn-reservar','#barra-inferior']},
+    {title:'¡Listo!',accent:'Nos vemos ahí.',copy:'Revisá el estado y guardá el enlace. Si pagás en el local, confirmá tu turno por WhatsApp.',targets:['#mp-view-btn','#mp-result'],sample:'Después de reservar: Ver mi turno'}
   ];
-  const heading=get('sg-title'), copy=get('sg-copy'), sample=get('sg-sample'), hole=get('sg-hole');
+  const heading=get('sg-title'), titleMain=get('sg-title-main'), titleAccent=get('sg-title-accent'), copy=get('sg-copy'), sample=get('sg-sample'), hole=get('sg-hole');
   const next=get('sg-next'), prev=get('sg-prev'), skip=get('sg-skip'), count=get('sg-count'), progress=get('sg-progress');
-  if([heading,copy,sample,hole,next,prev,skip,count,progress].some(x=>!x))return;
+  if([heading,titleMain,titleAccent,copy,sample,hole,next,prev,skip,count,progress].some(x=>!x))return;
   let storageOK=false, alreadySeen=false;
   try{alreadySeen=!!localStorage.getItem(key);storageOK=true}catch{}
   let active=false,index=0,position=null,opener=null,dirty=false,frame=0;
@@ -138,22 +154,19 @@ const browserScript = String.raw`;(function guide() {
     if(fixed&&r.top>h/2){modal.classList.add('sg-top')}
     const p=panel.getBoundingClientRect();
     if(doScroll&&!fixed){
-      const available=Math.max(50,h-p.height-30);
-      // Keep the real control above the card, without changing the booking selection.
-      const top=Math.max(8,(available-Math.min(r.height,available))/2);
+      const available=Math.max(0,p.top-24);
+      // Leave distinct breathing room between the highlighted control and the card.
+      const top=Math.max(10,(available-Math.min(r.height,available))/2);
       window.scrollBy({top:r.top-top,behavior:'auto'});
       r=target.getBoundingClientRect();
     }
-    const safe=6;
-    const left=Math.max(safe,r.left-5),right=Math.min(w-safe,r.right+5);
-    const top=Math.max(safe,r.top-5),bottom=Math.min(h-safe,r.bottom+5);
+    const safe=8;
+    const card=panel.getBoundingClientRect(),gap=14;
+    const left=Math.max(safe,r.left-4),right=Math.min(w-safe,r.right+4);
+    const top=Math.max(safe,r.top-4),bottom=Math.min(h-safe,r.bottom+4);
     if(right-left<8||bottom-top<8){modal.classList.add('sg-center');return}
-    const card=panel.getBoundingClientRect();
-    if(!fixed&&bottom>card.top-3&&top<card.bottom+3){
-      // Very short screens (landscape/zoom): prefer readable copy over an obscured spotlight.
-      modal.classList.add('sg-center');return;
-    }
-    if(fixed&&bottom>card.top-3&&top<card.bottom+3){
+    if(bottom>card.top-gap&&top<card.bottom+gap){
+      // Short screens or zoom: prefer a readable clean card, never overlapping focus.
       modal.classList.add('sg-center');return;
     }
     Object.assign(hole.style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
@@ -162,9 +175,9 @@ const browserScript = String.raw`;(function guide() {
   const reflow=protect(()=>place(false));
   function showStep(){
     const step=steps[index-1]||welcome;
-    heading.textContent=step.title;copy.textContent=step.copy;
+    titleMain.textContent=step.title;titleAccent.textContent=step.accent;copy.textContent=step.copy;
     sample.hidden=!step.sample;sample.textContent=step.sample||'';
-    count.textContent=index?String(index).padStart(2,'0')+' / '+String(steps.length).padStart(2,'0'):'BIENVENIDA';
+    count.textContent=index?String(index).padStart(2,'0')+' / '+String(steps.length).padStart(2,'0'):'5 PASOS';
     progress.setAttribute('aria-valuenow',String(index));
     progress.querySelector('span').style.width=(index/steps.length*100)+'%';
     prev.hidden=index===0;
