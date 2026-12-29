@@ -2475,15 +2475,16 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
         const prevStore=mpReadStore();
         const sameLookup=prevStore&&prevStore.lookup===mpLookup;
         const alreadyAnimated=!!(sameLookup&&prevStore.animated);
-        const confirmed=(((r.payment==="paid"||r.payment==="test_paid")&&r.booking==="booked")||r.payment==="local_confirmed");
+        const confirmed=((r.payment==="paid"&&r.booking==="booked")||r.payment==="local_confirmed");
+        const isTestPaid=r.payment==="test_paid";
         const isAttemptRejected=r.payment==="checkout"&&!!r.attempt_rejected;
         const isRejected=r.payment==="failed"||isAttemptRejected;
         const isCancelled=r.payment==="cancelled";
         const isExpired=r.payment==="expired";
-        const isReview=r.payment==="review"||r.payment==="refunded"||r.payment==="charged_back"||((r.payment==="paid"||r.payment==="test_paid")&&r.booking!=="booked");
+        const isReview=r.payment==="review"||r.payment==="refunded"||r.payment==="charged_back"||(r.payment==="paid"&&r.booking!=="booked");
         const isPending=r.payment==="checkout"||r.payment==="processing"||r.payment==="creating"||r.payment==="local_pending";
         let phase="verifying";
-        if(confirmed)phase="success";
+        if(confirmed||isTestPaid)phase="success";
         else if(isRejected)phase="rejected";
         else if(isCancelled)phase="cancelled";
         else if(isExpired)phase="expired";
@@ -2528,16 +2529,27 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
         waBtn.href="https://wa.me/"+MP_WA_PHONE+"?text="+waText;
 
         if(phase==="success"){
-          stateEl.textContent=r.mode==="test"?"TURNO CONFIRMADO · PRUEBA":"RESERVA CONFIRMADA";
-          titleEl.textContent="¡TU TURNO ESTÁ CONFIRMADO!";
-          msgEl.textContent=(r.customer?"¡Hola, "+r.customer+"! ":"¡Hola! ")+"Te esperamos en Santino’s. Guardá tu código de reserva.";
-          mpRenderTicket(r);
-          viewBtn.hidden=false;
-          secRow.hidden=false;mapsBtn.hidden=false;calBtn.hidden=false;
-          const cal=mpCalendarLinks(r);
-          if(cal){mpEl("mp-cal-google").href=cal.google;mpEl("mp-cal-apple").href=cal.apple}
-          newBtn.hidden=false;newBtn.textContent="Hacer otra reserva";
-          footEl.textContent="Av. Pellegrini 1648, Rosario · Consultas por WhatsApp al +54 9 341 275-6955.";
+          if(isTestPaid){
+            stateEl.textContent="PRUEBA APROBADA · SIMULACIÓN";
+            titleEl.textContent="Simulación de pago aprobada";
+            msgEl.textContent="La prueba en sandbox salió bien. No se cobró dinero real, no se ocupó la agenda de producción ni se envió correo al cliente.";
+            testEl.hidden=false;
+            mailEl.hidden=true;
+            mpRenderTicket(r);
+            newBtn.hidden=false;newBtn.textContent="Volver al formulario";
+            footEl.textContent="Modo prueba aislado: no genera turnos ni correos en producción.";
+          }else{
+            stateEl.textContent="RESERVA CONFIRMADA";
+            titleEl.textContent="¡TU TURNO ESTÁ CONFIRMADO!";
+            msgEl.textContent=(r.customer?"¡Hola, "+r.customer+"! ":"¡Hola! ")+"Te esperamos en Santino’s. Guardá tu código de reserva.";
+            mpRenderTicket(r);
+            viewBtn.hidden=false;
+            secRow.hidden=false;mapsBtn.hidden=false;calBtn.hidden=false;
+            const cal=mpCalendarLinks(r);
+            if(cal){mpEl("mp-cal-google").href=cal.google;mpEl("mp-cal-apple").href=cal.apple}
+            newBtn.hidden=false;newBtn.textContent="Hacer otra reserva";
+            footEl.textContent="Av. Pellegrini 1648, Rosario · Consultas por WhatsApp al +54 9 341 275-6955.";
+          }
         }else if(phase==="rejected"){
           stateEl.textContent="PAGO RECHAZADO";
           titleEl.textContent="Pago rechazado";
@@ -2633,10 +2645,10 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
           if(terminal){
             clearTimeout(mpPollTimer);mpPollTimer=null;
             clearTimeout(mpRevealTimer);mpRevealTimer=null;
-            if(["paid","test_paid","local_confirmed"].includes(r.payment)){
+            if(["paid","local_confirmed"].includes(r.payment)&&r.booking==="booked"){
               if(!r.email_sent&&r.has_email)mpScheduleEmailCheck(r);
               if(datosAgenda)refrescarDisponibilidad();
-            }else if(["failed","cancelled","expired"].includes(r.payment)){
+            }else if(["test_paid","failed","cancelled","expired"].includes(r.payment)){
               if(datosAgenda)refrescarDisponibilidad();
             }
           }else{
