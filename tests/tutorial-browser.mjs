@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import {injectTutorial} from '../tutorial.js';
+import {prioritizeCatalog} from '../catalog-order.js';
 import {serve} from '../routing.js';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const html=injectTutorial(readFileSync(new URL('../clientes-horarios.html',import.meta.url),'utf8'));
+const original=readFileSync(new URL('../clientes-horarios.html',import.meta.url),'utf8');
+const reviews=readFileSync(new URL('../client-reviews.html',import.meta.url),'utf8');
+const html=injectTutorial(prioritizeCatalog(original).replace('</main>',reviews+'</main>'));
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
 const origin='https://local.santinos.invalid';
 const mockOrigin=origin+'/';
@@ -34,7 +37,12 @@ for(const screen of [
   if(page.routeWebSocket)await page.routeWebSocket('**/*',ws=>ws.close());
   await page.goto(mockOrigin);
   await page.locator('#sg-dialog[open]').waitFor();
-  assert.match(await page.locator('#sg-title').textContent(),/Bienvenido/);
+  assert.equal(await page.locator('#sg-progress').getAttribute('aria-valuemax'),'5');
+  assert.match(await page.locator('#sg-title-main').evaluate(el=>getComputedStyle(el).fontFamily),/Anton/);
+  assert.match(await page.locator('#sg-title-accent').evaluate(el=>getComputedStyle(el).fontFamily),/Bodoni Moda/);
+  assert.equal(await page.locator('#sg-hole').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
+  assert.equal(await page.locator('#sg-avatar svg').evaluate(el=>getComputedStyle(el).animationName),'none');
+  assert.match(await page.locator('#sg-title').textContent(),/Soy Santino IA/);
   assert.equal(await page.locator('#sg-title').evaluate(el=>el===document.activeElement),true);
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(()=>document.activeElement.id),'sg-skip');
@@ -47,12 +55,12 @@ for(const screen of [
   assert.equal(await page.locator('#sg-dialog').isVisible(),false);
   await page.locator('#sg-help').click();
   await page.locator('#sg-next').click();
-  assert.match(await page.locator('#sg-title').textContent(),/servicio/);
+  assert.match(await page.locator('#sg-title').textContent(),/Elegí el corte/);
   assert.equal(await page.locator('#sg-progress').getAttribute('aria-valuenow'),'1');
   await page.locator('#sg-prev').click();
-  assert.match(await page.locator('#sg-title').textContent(),/Bienvenido/);
+  assert.match(await page.locator('#sg-title').textContent(),/Soy Santino IA/);
   const snapshots=[];
-  for(let i=1;i<=8;i++){
+  for(let i=1;i<=5;i++){
     await page.locator('#sg-next').click();
     assert.equal(await page.locator('#sg-progress').getAttribute('aria-valuenow'),String(i));
     assert.equal(await page.locator('#sg-title').evaluate(el=>el===document.activeElement),true);
@@ -64,12 +72,12 @@ for(const screen of [
     });
     assert.ok(layout.card[0]>=0&&layout.card[1]>=0&&layout.card[2]<=layout.w+1&&layout.card[3]<=layout.h+1,JSON.stringify(layout));
     if(layout.spot){
-      assert.ok(layout.hole[3]<=layout.card[1]||layout.hole[1]>=layout.card[3],JSON.stringify(layout));
+      assert.ok(layout.hole[3]+13<=layout.card[1]||layout.hole[1]-13>=layout.card[3],JSON.stringify(layout));
     }
     snapshots.push(layout.spot);
     if(process.env.TOUR_SCREEN_DIR&&i===1)await page.screenshot({path:process.env.TOUR_SCREEN_DIR+'/'+name.split(' ')[0]+'.png'});
   }
-  assert.ok(snapshots.slice(0,7).filter(Boolean).length>=5,JSON.stringify(snapshots));
+  assert.ok(snapshots.slice(0,4).filter(Boolean).length>=3,JSON.stringify(snapshots));
   assert.equal(await page.locator('#sg-next').textContent(),'Finalizar');
   await page.locator('#sg-next').click();
   await page.locator('#sg-dialog').waitFor({state:'hidden'});
@@ -77,7 +85,7 @@ for(const screen of [
   assert.equal(await page.locator('#campo-nombre').inputValue(),'');
   assert.equal(await page.locator('#campo-telefono').inputValue(),'');
   assert.equal(await page.locator('#mp-email').inputValue(),'');
-  assert.equal(await page.locator('#opcion-corte').isChecked(),true);
+  assert.equal(await page.locator('#opcion-mullet').isChecked(),true);
   assert.equal(await page.locator('#sg-help').isVisible(),true);
   // Actual controls continue to respond after closing the tutorial.
   await page.locator('#card-foto-combo').click();
