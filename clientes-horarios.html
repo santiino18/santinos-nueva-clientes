@@ -1845,6 +1845,63 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
   .mp-particles{display:none!important}
   .mp-card[data-phase="success"] .mp-glyph-check,.mp-card[data-phase="rejected"] .mp-glyph-x,.mp-card[data-phase="cancelled"] .mp-glyph-x,.mp-card[data-phase="expired"] .mp-glyph-clock,.mp-card[data-phase="review"] .mp-glyph-alert{stroke-dashoffset:0!important;opacity:1!important}
 }
+</style>
+<style id="sobre-nosotros-style">
+/* Sección editorial Sobre nosotros: estética urbana, negro/blanco/verde lima, sin sombras pesadas */
+.about-sec{position:relative;min-width:0;scroll-margin-top:16px}
+.about-card{background:linear-gradient(180deg,#16150f 0%,#12100b 100%);border:1px solid #2b261c;border-radius:20px;overflow:hidden;min-width:0;box-shadow:0 16px 38px rgba(0,0,0,.42)}
+.about-showcase{position:relative;aspect-ratio:16/10;width:100%;overflow:hidden;background:#100c09}
+.about-showcase img.about-hero-img{width:100%;height:100%;object-fit:cover;object-position:center 68%;display:block;transform:scale(1.01);transition:transform .8s cubic-bezier(.22,.61,.36,1)}
+@media(hover:hover){.about-card:hover .about-showcase img.about-hero-img{transform:scale(1.045)}}
+.about-showcase::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(16,12,9,.24) 0%,rgba(16,12,9,.48) 46%,rgba(20,19,14,.94) 84%,#16150f 100%)}
+.about-seal{position:absolute;left:16px;right:16px;bottom:14px;z-index:2;display:flex;align-items:center;gap:12px;min-width:0}
+.about-seal img{width:44px;height:44px;flex:0 0 44px;border-radius:11px;object-fit:cover;border:1px solid rgba(200,255,61,.38);background:#100c09;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.about-seal-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.about-seal-copy strong{font-family:'Anton',Impact,'Arial Narrow Bold',sans-serif;font-weight:400;font-size:1.08rem;letter-spacing:.035em;text-transform:uppercase;color:#f5f2eb;line-height:1.1}
+.about-seal-copy span{font-family:var(--font-sans);font-size:.72rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#c8ff3d;line-height:1.2;overflow-wrap:anywhere}
+.about-copy{padding:18px 18px 16px;min-width:0}
+.about-rule{width:44px;height:2px;background:#c8ff3d;margin:0 0 14px;transform-origin:left;transform:scaleX(1);transition:transform .65s cubic-bezier(.22,.72,.28,1) .12s}
+.about-lead{margin:0 0 12px;font-family:var(--font-sans);font-size:1rem;font-weight:500;line-height:1.58;letter-spacing:.006em;color:#f5f2eb;text-wrap:pretty}
+.about-text{margin:0;font-family:var(--font-sans);font-size:.9rem;font-weight:400;line-height:1.64;letter-spacing:.01em;color:#dcd8cf;text-wrap:pretty}
+.about-pillars{list-style:none;margin:18px 0 0;padding:14px 0 0;border-top:1px solid #2b261c;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.about-pillars li{min-width:0;padding-left:10px;border-left:1px solid rgba(200,255,61,.32);display:flex;flex-direction:column;gap:2px}
+.about-pillars li:first-child{padding-left:0;border-left:0}
+.about-pillars b{font-family:var(--font-sans);font-size:.66rem;font-weight:700;letter-spacing:.18em;color:#c8ff3d;line-height:1.2}
+.about-pillars span{font-family:var(--font-sans);font-size:.76rem;font-weight:500;color:#f5f2eb;line-height:1.28;overflow-wrap:break-word}
+.about-lookbook{padding:4px 18px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.about-look{appearance:none;-webkit-appearance:none;position:relative;border:1px solid #2e291f;border-radius:14px;overflow:hidden;aspect-ratio:1/1;padding:0;background:#1b1814;cursor:pointer;text-align:left;width:100%;min-width:0;display:block;transition:border-color .22s ease,transform .18s ease}
+.about-look img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block;transition:transform .55s cubic-bezier(.22,.61,.36,1)}
+.about-look::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(16,12,9,0) 36%,rgba(12,10,7,.86) 100%)}
+.about-look-meta{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;min-width:0}
+.about-look-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.about-look-title{font-family:'Anton',Impact,'Arial Narrow Bold',sans-serif;font-weight:400;font-size:.98rem;letter-spacing:.025em;text-transform:uppercase;color:#f5f2eb;line-height:1.08;text-shadow:0 2px 8px rgba(0,0,0,.75)}
+.about-look-sub{font-family:var(--font-sans);font-size:.7rem;font-weight:400;color:#e8e5df;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+.about-look-arrow{flex:0 0 24px;width:24px;height:24px;border-radius:999px;background:#c8ff3d;color:#141008;display:grid;place-items:center;font-size:.8rem;font-weight:700;line-height:1;transition:transform .2s ease}
+@media(hover:hover){.about-look:hover{border-color:rgba(200,255,61,.75)}.about-look:hover img{transform:scale(1.06)}.about-look:hover .about-look-arrow{transform:translate(1px,-1px)}}
+.about-look:focus-visible{outline:2px solid #c8ff3d;outline-offset:2px}
+.about-cta-wrap{padding:2px 18px 18px}
+.about-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;padding:13px 18px;border-radius:13px;background:#c8ff3d;color:#141008;text-decoration:none;font-family:var(--font-sans);font-size:.86rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 8px 22px rgba(200,255,61,.16);transition:transform .16s ease,filter .2s ease}
+.about-cta svg{flex-shrink:0;transition:transform .2s ease}
+@media(hover:hover){.about-cta:hover svg{transform:translateX(3px)}}
+.about-cta:active{transform:scale(.98)}
+.about-cta:focus-visible{outline:2px solid #f5f2eb;outline-offset:3px}
+/* Entrada progresiva solo cuando JS confirma IntersectionObserver y no hay prefers-reduced-motion */
+.about-sec.about-ready .about-stagger{opacity:0;transform:translateY(16px);transition:opacity .62s cubic-bezier(.22,.61,.36,1) var(--stagger,0ms),transform .62s cubic-bezier(.22,.61,.36,1) var(--stagger,0ms)}
+.about-sec.about-ready .about-rule{transform:scaleX(0)}
+.about-sec.about-ready.is-in .about-stagger{opacity:1;transform:translateY(0)}
+.about-sec.about-ready.is-in .about-rule{transform:scaleX(1)}
+@media(max-width:340px){
+  .about-copy{padding:15px 14px 14px}
+  .about-lookbook{padding:4px 14px 14px;gap:8px}
+  .about-cta-wrap{padding:2px 14px 15px}
+  .about-pillars{grid-template-columns:1fr;gap:8px}
+  .about-pillars li{padding-left:0;border-left:0;flex-direction:row;align-items:baseline;gap:8px}
+  .about-seal{left:12px;right:12px;bottom:12px;gap:9px}
+  .about-seal img{width:38px;height:38px;flex-basis:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  .about-sec.about-ready .about-stagger,.about-sec .about-stagger,.about-rule,.about-showcase img.about-hero-img,.about-look,.about-look img,.about-look-arrow,.about-cta,.about-cta svg{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+}
 </style></head>
 <body>
 <a class="saltar" href="#reservar">Ir a reservar</a>
@@ -1876,6 +1933,14 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
               <line x1="3" x2="21" y1="10" y2="10"></line>
             </svg>
             <span>Agendar corte</span>
+          </a>
+          <a href="#nosotros" class="hero-pill shine" id="btn-ir-nosotros" style="--shine-delay:.25s">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 10v6"></path>
+              <path d="M12 7.2h.01"></path>
+            </svg>
+            <span>Sobre nosotros</span>
           </a>
           <a href="https://www.google.com/maps/search/?api=1&amp;query=Av.+Pellegrini+1648%2C+Rosario" target="_blank" rel="noopener" class="hero-pill shine" id="btn-ir-ubicacion" style="--shine-delay:.5s">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1958,6 +2023,90 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
         </div>
         <p class="mp-feedback" id="mp-feedback" role="status" aria-live="polite"></p>
         <p class="mp-foot-note" id="mp-foot-note">El estado se confirma directamente desde el servidor de Santino’s con Mercado Pago.</p>
+      </section>
+      <!-- Sección editorial Sobre nosotros -->
+      <section id="nosotros" class="about-sec" aria-labelledby="titulo-nosotros">
+        <div class="section-intro">
+          <span class="section-kicker">Identidad &amp; Estilo · Rosario</span>
+          <h2 class="section-title" id="titulo-nosotros">Sobre <span class="title-italic">nosotros</span></h2>
+        </div>
+
+        <article class="about-card">
+          <div class="about-showcase about-stagger" style="--stagger:0ms">
+            <img class="about-hero-img" src="/assets/salon.jpg" width="640" height="400" alt="Salón de Santino’s Barbería en Av. Pellegrini 1648, Rosario" loading="lazy" decoding="async" />
+            <div class="about-seal">
+              <img src="/assets/logo.jpg" width="44" height="44" alt="Logo oficial de Santino’s Barbería" decoding="async" />
+              <div class="about-seal-copy">
+                <strong>Santino’s Barbería</strong>
+                <span>Av. Pellegrini 1648 · Rosario</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-copy about-stagger" style="--stagger:90ms">
+            <div class="about-rule" aria-hidden="true"></div>
+            <p class="about-lead">En Santino’s creemos que un corte es parte de tu identidad. Combinamos precisión, estilo y atención personalizada para que encuentres el look que va con vos.</p>
+            <p class="about-text">Desde fades y mullets hasta barba y mechas, elegí tu servicio y reservá con nuestro equipo en Av. Pellegrini 1648, Rosario.</p>
+            <ul class="about-pillars" aria-label="Nuestra forma de trabajar">
+              <li><b>01</b><span>Precisión</span></li>
+              <li><b>02</b><span>Estilo</span></li>
+              <li><b>03</b><span>Atención personalizada</span></li>
+            </ul>
+          </div>
+
+          <div class="about-lookbook about-stagger" style="--stagger:180ms" role="group" aria-label="Estilos destacados de Santino’s">
+            <button type="button" class="about-look press" data-about-service="taper">
+              <img class="about-look-img" data-mirror-from="#card-foto-taper img" src="/assets/salon.jpg" width="240" height="240" alt="Taper fade con rulos" loading="lazy" decoding="async" />
+              <span class="about-look-meta">
+                <span class="about-look-copy">
+                  <span class="about-look-title">Fades</span>
+                  <span class="about-look-sub">Taper &amp; degradé</span>
+                </span>
+                <span class="about-look-arrow" aria-hidden="true">↗</span>
+              </span>
+            </button>
+            <button type="button" class="about-look press" data-about-service="mullet">
+              <img class="about-look-img" data-mirror-from="#card-foto-mullet img" src="/assets/salon.jpg" width="240" height="240" alt="Mullet moderno" loading="lazy" decoding="async" />
+              <span class="about-look-meta">
+                <span class="about-look-copy">
+                  <span class="about-look-title">Mullets</span>
+                  <span class="about-look-sub">Corte &amp; textura</span>
+                </span>
+                <span class="about-look-arrow" aria-hidden="true">↗</span>
+              </span>
+            </button>
+            <button type="button" class="about-look press" data-about-service="barba">
+              <img class="about-look-img" data-mirror-from="#card-foto-barba img" src="/assets/salon.jpg" width="240" height="240" alt="Perfilado de barba con tijera" loading="lazy" decoding="async" />
+              <span class="about-look-meta">
+                <span class="about-look-copy">
+                  <span class="about-look-title">Barba</span>
+                  <span class="about-look-sub">Perfilado preciso</span>
+                </span>
+                <span class="about-look-arrow" aria-hidden="true">↗</span>
+              </span>
+            </button>
+            <button type="button" class="about-look press" data-about-service="mechas">
+              <img class="about-look-img" data-mirror-from="#card-foto-mechas img" src="/assets/salon.jpg" width="240" height="240" alt="Corte texturizado con mechas rubias" loading="lazy" decoding="async" />
+              <span class="about-look-meta">
+                <span class="about-look-copy">
+                  <span class="about-look-title">Mechas</span>
+                  <span class="about-look-sub">Color &amp; corte</span>
+                </span>
+                <span class="about-look-arrow" aria-hidden="true">↗</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="about-cta-wrap about-stagger" style="--stagger:260ms">
+            <a href="#servicios" class="about-cta shine shine-claro" id="btn-nosotros-reservar" style="--shine-delay:.4s">
+              <span>Reservar turno</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </a>
+          </div>
+        </article>
       </section>
 <section id="servicios" aria-labelledby="titulo-servicios">
         <div class="section-intro">
@@ -3496,6 +3645,46 @@ if(pie){
   new MutationObserver(function(){document.querySelectorAll('.day-pill,.slot-btn').forEach(function(e){e.classList.add('press')})}).observe(document.getElementById('form-reserva'),{childList:true,subtree:true});
   document.querySelectorAll('.slot-btn').forEach(function(e){e.classList.add('press')});
   document.addEventListener('touchstart',function(){},{passive:true}); // activa :active en iPhone
+})();
+</script>
+<script id="sobre-nosotros-js">
+(function(){
+  var sec=document.getElementById('nosotros');
+  if(!sec)return;
+  var calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Reutiliza las fotografías reales ya embebidas en la carta sin duplicar base64
+  sec.querySelectorAll('.about-look-img[data-mirror-from]').forEach(function(img){
+    var srcImg=document.querySelector(img.getAttribute('data-mirror-from'));
+    if(srcImg&&srcImg.currentSrc)img.src=srcImg.currentSrc;
+    else if(srcImg&&srcImg.src)img.src=srcImg.src;
+  });
+  // Entrada y revelado progresivo respetando prefers-reduced-motion
+  if('IntersectionObserver' in window&&!calmo){
+    sec.classList.add('about-ready');
+    var show=function(){sec.classList.add('is-in')};
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){if(e.isIntersecting){show();io.disconnect()}});
+    },{threshold:0.08,rootMargin:'0px 0px -24px 0px'});
+    io.observe(sec);
+    requestAnimationFrame(function(){
+      if(sec.getBoundingClientRect().top<window.innerHeight*1.05){show();io.disconnect()}
+    });
+  }else{
+    sec.classList.add('is-in');
+  }
+  // Microinteracción: cada tarjeta del lookbook preselecciona el servicio y lleva a reservar
+  sec.querySelectorAll('[data-about-service]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var id=btn.getAttribute('data-about-service');
+      var radio=document.querySelector('.service-choice[value="'+id+'"]');
+      if(radio){
+        radio.checked=true;
+        radio.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      var target=document.getElementById('reservar')||document.getElementById('servicios');
+      if(target)target.scrollIntoView({behavior:calmo?'auto':'smooth',block:'start'});
+    });
+  });
 })();
 </script>
 <script id="santino-ai-js">
