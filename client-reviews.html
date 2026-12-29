@@ -16,6 +16,7 @@
 #opiniones .rv-dist{display:grid;gap:5px;font-size:.73rem;color:var(--rv-muted)}
 #opiniones .rv-row{display:grid;grid-template-columns:28px 1fr 24px;align-items:center;gap:6px}
 #opiniones .rv-bar{height:5px;background:#454a3e;border-radius:8px;overflow:hidden}#opiniones .rv-bar i{height:100%;background:var(--rv-lime);display:block;width:var(--rv-width,0%);border-radius:8px}
+#opiniones .rv-cards:empty{display:none}
 #opiniones .rv-cards{display:grid;gap:11px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:15px 0}
 #opiniones .rv-card{padding:15px 14px;background:#1b2016;border:1px solid var(--rv-line);border-radius:13px;min-width:0;overflow-wrap:anywhere;animation:rv-in .28s ease both}
 #opiniones .rv-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -40,6 +41,8 @@
 #opiniones .rv-rating:has(input:focus-visible){outline:2px solid var(--rv-lime);outline-offset:2px}
 #opiniones .rv-notice{padding:13px;border:1px solid var(--rv-line);border-radius:9px;background:#22281a;line-height:1.45;overflow-wrap:anywhere}
 #opiniones .rv-success{color:var(--rv-lime);animation:rv-in .25s ease both}
+#opiniones .rv-empty{border:0;background:linear-gradient(130deg,#303d19,#1e2815);padding:18px;border-radius:13px;margin:16px 0;color:var(--rv-white);animation:rv-in .28s ease both}
+#opiniones .rv-empty::before{content:"TU EXPERIENCIA CUENTA";display:block;font:700 .76rem Jost,sans-serif;letter-spacing:.12em;color:var(--rv-lime);margin-bottom:8px}
 @keyframes rv-in{from{opacity:.4;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:340px){#opiniones .rv-summary{grid-template-columns:1fr}#opiniones .rv-rating-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#opiniones *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -62,13 +65,14 @@
     <details id="rv-details">
       <summary>Dejá tu opinión</summary>
       <p class="rv-small">Después de tu visita, pedinos tu enlace de opinión. Es personal, vence a los 14 días y se usa una sola vez. No compartas teléfonos, correos, nombres completos ni otros datos privados.</p>
+      <div class="rv-actions"><a class="rv-button" href="https://wa.me/5493416806705?text=Hola%2C%20ya%20me%20atend%C3%AD%20en%20Santino%27s%20y%20quiero%20dejar%20mi%20opini%C3%B3n.%20%C2%BFMe%20pasan%20el%20enlace%3F" target="_blank" rel="noopener noreferrer">Solicitar enlace por WhatsApp</a></div>
       <form id="rv-form" class="rv-form">
         <label id="rv-code-label"><span>Enlace o código de opinión</span><input id="rv-code" autocomplete="off" spellcheck="false" maxlength="220" placeholder="Pegá el enlace recibido"></label>
         <fieldset><legend>¿Cómo fue tu experiencia? (1 a 5)</legend>
           <div class="rv-rating-grid" id="rv-ratings"></div>
           <span id="rv-choice-stars" class="rv-stars" aria-hidden="true">★★★★★</span><span id="rv-choice-label" class="rv-small" aria-live="polite"></span>
         </fieldset>
-        <label><span>Nombre público o alias (opcional)</span><input id="rv-name" autocomplete="off" maxlength="32" placeholder="Tu nombre o apodo"></label>
+        <label><span>Nombre o alias (opcional; vacío = anónimo)</span><input id="rv-name" autocomplete="off" maxlength="32" placeholder="Tu nombre o apodo"></label>
         <label><span>Tu comentario (2–600 caracteres)</span><textarea id="rv-comment" required minlength="2" maxlength="600" placeholder="Contanos cómo salió tu corte…"></textarea></label>
         <button type="submit" id="rv-send" class="rv-button rv-primary">Publicar opinión</button>
         <p id="rv-form-status" role="status" aria-live="polite" class="rv-notice" hidden></p>
@@ -99,11 +103,11 @@ function stars(n,value){n.style.setProperty("--rv-fill",Math.max(0,Math.min(100,
 function draw(r){
   const card=node("article");card.className="rv-card";
   const head=node("div");head.className="rv-card-head";
-  const title=node("strong",r.name||"Cliente verificado"),s=node("span","★★★★★");s.className="rv-stars";s.setAttribute("aria-label",format(r.rating)+" de 5 estrellas");stars(s,r.rating);
+  const title=node("strong",r.name||"Cliente anónimo"),s=node("span","★★★★★");s.className="rv-stars";s.setAttribute("aria-label",format(r.rating)+" de 5 estrellas");stars(s,r.rating);
   head.append(title,s);const badge=node("span","✓ Visita verificada");badge.className="rv-small";
   card.append(head,badge,node("p",r.comment));return card;
 }
-function msg(text){status.textContent=text;status.hidden=!text}
+function msg(text,empty=false){status.textContent=text;status.hidden=!text;status.classList.toggle("rv-empty",empty)}
 function feedback(text,ok=false){formStatus.textContent=text;formStatus.hidden=false;formStatus.classList.toggle("rv-success",ok)}
 function setDistribution(v){
   const dist=el("rv-dist");dist.replaceChildren();
@@ -124,10 +128,15 @@ async function load(n=1){
   el("rv-prev").disabled=el("rv-next").disabled=true;
   try{
     const v=await call("/api/reviews?page="+n);page=v.page;el("rv-cards").replaceChildren();
-    el("rv-summary").hidden=false;el("rv-score").textContent=v.average===null?"—":format(v.average);
-    stars(el("rv-avg-stars"),v.average||0);el("rv-count").textContent=v.count===1?"1 opinión verificada":v.count+" opiniones verificadas";setDistribution(v);
+    // No rating or empty histogram is presented until an authentic opinion exists.
+    // Anonymity changes only the public name, never the verification status.
+    const hasOpinions=Number(v.count)>0;
+    el("rv-summary").hidden=!hasOpinions;
+    if(hasOpinions){el("rv-score").textContent=v.average===null?"—":format(v.average);
+      stars(el("rv-avg-stars"),v.average||0);el("rv-count").textContent=v.count===1?"1 opinión verificada":v.count+" opiniones verificadas";setDistribution(v);
+    }else{el("rv-dist").replaceChildren()}
     for(const r of v.items)el("rv-cards").append(draw(r));
-    msg(v.items.length?"":"Todavía no hay opiniones. Si ya nos visitaste, podés ser el primero en compartir tu experiencia.");
+    msg(hasOpinions?(v.items.length?"":"No hay opiniones en esta página."):"Todavía no hay opiniones publicadas. Si ya nos visitaste, podés contar tu experiencia, incluso de forma anónima.",!hasOpinions);
     el("rv-page").hidden=page===1&&!v.hasMore;el("rv-prev").disabled=page<=1;el("rv-next").disabled=!v.hasMore;
   }catch(e){msg("No pudimos cargar las opiniones. Podés reservar con normalidad.");el("rv-retry").hidden=false}
   finally{loadBusy=false}
