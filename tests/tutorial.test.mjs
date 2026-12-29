@@ -9,7 +9,7 @@ const worker=readFileSync(new URL('../worker.js',import.meta.url),'utf8');
 
 test('Worker injects a single tutorial while preserving the entire booking page',()=>{
   const out=injectTutorial(html);
-  assert.ok(worker.includes('const page=injectTutorial(html)'));
+  assert.match(worker,/injectTutorial\(html(?:\.replace\(|\))/);
   assert.equal(out.match(/id="sg-dialog"/g).length,1);
   assert.equal(out.match(/id="santino-guide-js"/g).length,1);
   assert.equal(out.match(/id="santino-guide-style"/g).length,1);
