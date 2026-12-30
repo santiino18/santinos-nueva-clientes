@@ -11,5 +11,7 @@ import {paymentRedirectUI} from "./payment-redirect.js";
 import {holidayClientUI} from "./holiday-client.js";
 import {cancelledNoticeUI} from "./cancelled-notice.js";
 import {repeatBookingUI} from "./repeat-booking.js";
-const customerPage=repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(injectTutorial(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(html)))).replace("</main>",reviewsHTML+"</main>")))))));
+import {statusNavigationUI} from "./status-navigation.js";
+import {privateHistoryUI} from "./private-history.js";
+const customerPage=privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(injectTutorial(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(html)))).replace("</main>",reviewsHTML+"</main>")))))))));
 export default {fetch(req,env){return serve(req,env,"client",customerPage)}};
