@@ -62,6 +62,21 @@ async function scenario(screen,[payment,booking,phase]){
    await page.waitForFunction(()=>Math.abs(document.querySelector('#mp-result').getBoundingClientRect().top)<1);
    assert.ok(Math.abs(await page.evaluate(()=>scrollY)-before)<60);
   }
+  // For terminal phases other than test payments, the receipt remains private
+  // on a generic reload; choosing the local history still retrieves it.
+  if(!['checkout','test_paid'].includes(payment)){
+   const beforePrivate=requests.length;
+   await page.reload();await page.waitForTimeout(500);
+   assert.equal(await page.locator('#mp-result').isVisible(),false);
+   assert.equal(await page.locator('#mp-history-listbox').evaluate(e=>e.open),false);
+   assert.equal(await page.locator('#mp-history-list button').count(),0);
+   assert.ok(!requests.slice(beforePrivate).some(p=>p==='/api/booking'||p==='/api/mp/status'));
+   await page.locator('#mp-history-summary').click();
+   const previous=page.locator('#mp-history-list button').first();await previous.waitFor();await previous.click();
+   await page.waitForFunction(()=>document.querySelector('#mp-history-detail').textContent.includes('TEST-1'));
+   await page.locator('#mp-history-summary').click();
+   await page.waitForFunction(()=>document.querySelector('#mp-history-detail').hidden&&!document.querySelector('#mp-history-detail').textContent&&document.querySelector('#mp-history-list').children.length===0);
+  }
   assert.deepEqual(errors,[]);
   assert.ok(!requests.some(p=>p==='/api/mp/start'||p==='/api/request'||p==='/api/mp/cancel'));
   console.log('PASS',name,payment,'status centered at top, unchanged polling silent');

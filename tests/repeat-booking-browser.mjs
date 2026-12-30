@@ -20,9 +20,11 @@ try{
   {name:'iPhone 390',viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Version/18.2 Mobile/15E148 Safari/604.1'},
   {name:'Android 320',viewport:{width:320,height:650},isMobile:true,hasTouch:true}
  ]){
-  const {name,...opts}=screen,ctx=await browser.newContext({...opts,reducedMotion:immediateCash?'no-preference':'reduce'});
+  const {name,...opts}=screen;
+  if(process.env.PRIVATE_CLEAR_ONLY&&(!immediateCash||!name.startsWith('iPhone')))continue;
+  const ctx=await browser.newContext({...opts,reducedMotion:'reduce'});
   const page=await ctx.newPage();
-  await page.addInitScript(()=>localStorage.setItem('santinos-guia-reserva-v1','seen'));
+  await page.addInitScript(()=>{localStorage.setItem('santinos-guia-reserva-v1','seen');localStorage.setItem('santinos-nombre','PREVIOUS PERSON TEST')});
   const posts=[],errors=[],mutations=[];let confirmed1=false,confirmed2=false;
   const view=(lookup)=>{
    if(lookup===first)return {...fixtures.first,payment:confirmed1?'paid':'processing',booking:confirmed1?'booked':'pending',email_sent:confirmed1};
@@ -53,6 +55,11 @@ try{
   if(page.routeWebSocket)await page.routeWebSocket('**/*',ws=>ws.close());
   await page.goto(origin+'/');
   assert.ok(await page.locator('#santino-repeat-booking-style').count());
+  assert.ok(await page.locator('#santino-private-history-style').count());
+  assert.equal(await page.locator('#mp-history-listbox').evaluate(e=>e.open),false);
+  assert.equal(await page.locator('#mp-history-list button').count(),0);
+  assert.equal(await page.locator('#campo-nombre').inputValue(),'');
+  const atBanner=()=>page.waitForFunction(()=>{const card=document.querySelector('#mp-result'),r=card.getBoundingClientRect(),top=window.visualViewport?.offsetTop||0;return !card.hidden&&Math.abs(r.top-top-20)<=8},{timeout:6000});
   await page.waitForFunction(()=>document.querySelector('#campo-barbero option[value="sample"]'));
   await page.evaluate(()=>{const b=document.getElementById('campo-barbero');b.value='sample';b.dispatchEvent(new Event('change',{bubbles:true}));const d=document.getElementById('campo-dia');d.value='2027-01-05';d.dispatchEvent(new Event('change',{bubbles:true}))});
   await page.locator('.slot-btn').first().waitFor();
@@ -61,11 +68,9 @@ try{
   await page.locator('#campo-telefono').fill('3411234567');
   await page.locator('#mp-email').fill('repeat@example.invalid');
   await page.locator('input[name="pay-method"][value="mp"]').check();
-  const atBanner=async()=>page.waitForFunction(()=>{const card=document.querySelector('#mp-result'),title=document.querySelector('#mp-title'),v=window.visualViewport,top=v?.offsetTop||0;return !card.hidden&&Math.abs(card.getBoundingClientRect().top-top-20)<8&&title.getBoundingClientRect().bottom<(v?.height||innerHeight)+top&&!document.documentElement.classList.contains('mp-status-travel')},{},{timeout:5000});
   const submit=()=>page.evaluate(()=>document.querySelector('#form-reserva').requestSubmit());
   await submit();
   await page.waitForFunction(()=>document.querySelector('#mp-title').textContent==='Pago en procesamiento');
-  await atBanner();
   assert.equal(mutations.length,1);
   assert.equal(await page.locator('#mp-new-btn').isVisible(),false);
   await page.locator('.slot-btn').first().waitFor();
@@ -75,7 +80,6 @@ try{
   assert.equal(mutations.length,1,'pending MP must also block local submit');
   confirmed1=true;
   await page.waitForFunction(()=>document.querySelector('#mp-title').textContent.includes('CONFIRMADO'),{timeout:10000});
-  await atBanner();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('santino-reservas-confirmadas-v1')||'[]').length===1);
   assert.equal(await page.locator('.slot-btn.is-active').count(),0);
   await page.locator('#mp-new-btn').click();
@@ -86,7 +90,6 @@ try{
   await page.locator('input[name="pay-method"][value="local"]').check();await submit();
   if(immediateCash){
    await page.waitForFunction(()=>document.querySelector('#mp-message').textContent.includes('Pagá en efectivo'));
-   await atBanner();
    assert.equal(await page.locator('#mp-mail-pill').isVisible(),false);
    assert.ok((await page.locator('#mp-message').textContent()).includes('Pagá en efectivo'));
    assert.ok((await page.locator('#mp-detail').textContent()).includes('Importe a pagar'));
@@ -94,11 +97,16 @@ try{
    assert.ok(await page.locator('#mp-wa-btn').isVisible());
    assert.match(decodeURIComponent(await page.locator('#mp-wa-btn').getAttribute('href')),/wa.me\/5493416806705.*modificar mi reserva DEMO-2/);
    assert.equal(await page.locator('#resultado-whatsapp').isVisible(),false);
+   await atBanner();
+   assert.equal(await page.locator('#mp-history-listbox').evaluate(e=>e.open),false);
+   assert.equal(await page.locator('#mp-history-list button').count(),0);
    await page.locator('#mp-history-summary').click();
    await page.locator('#mp-history-list button').first().click();
    await page.waitForFunction(()=>document.querySelector('#mp-history-detail').textContent.includes('DEMO-2'));
    assert.ok((await page.locator('#mp-history-detail').textContent()).includes('Efectivo en el local · Importe a pagar: $20.000'));
    assert.equal(mutations.length,2);
+   await page.locator('#mp-history-summary').click();
+   await page.waitForFunction(()=>document.querySelector('#mp-history-detail').hidden&&document.querySelector('#mp-history-detail').textContent===''&&document.querySelector('#mp-history-list').children.length===0);
    await page.locator('#mp-mail-pill').waitFor({timeout:10000});
    assert.ok(posts.some(x=>x.path==='/api/booking'&&x.body.lookup===second));
   }else{
@@ -128,10 +136,66 @@ try{
   assert.equal(mutations.filter(x=>x.type==='cancel').length,0);
   const layout=await page.locator('#mp-history').evaluate(el=>({w:el.getBoundingClientRect().width,view:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
   assert.ok(layout.w<=layout.view&&layout.scroll<=layout.view+2,JSON.stringify(layout));
-  // The second confirmed appointment and both lookup tokens survive reload.
-  await page.reload();
-  await page.waitForFunction(()=>document.querySelector('#mp-title').textContent.includes('CONFIRMADO'));
-  assert.equal(await page.locator('#mp-history-list button').count(),2);
+  // A generic reload must retain both lookup tokens but not show or query
+  // the previous person's information until the disclosure is opened.
+  const beforeReload=posts.length;
+  await page.reload();await page.waitForTimeout(600);
+  assert.equal(await page.locator('#mp-result').isVisible(),false);
+  assert.equal(await page.locator('#mp-history-listbox').evaluate(e=>e.open),false);
+  assert.equal(await page.locator('#mp-history-list button').count(),0);
+  assert.ok(!posts.slice(beforeReload).some(x=>['/api/booking','/api/mp/status'].includes(x.path)));
+  await page.locator('#mp-history-summary').click();
+  await page.waitForFunction(()=>document.querySelectorAll('#mp-history-list button').length===2);
+  await page.locator('#mp-history-list button').first().click();
+  await page.waitForFunction(()=>document.querySelector('#mp-history-detail').textContent.includes('DEMO-2'));
+  await page.locator('#mp-history-summary').click();
+  await page.waitForFunction(()=>document.querySelector('#mp-history-detail').hidden&&!document.querySelector('#mp-history-detail').textContent&&document.querySelector('#mp-history-list').children.length===0);
+  // Clean second browser with same backend fixture cannot see the first's history.
+  const independent=await browser.newContext({...opts,reducedMotion:'reduce'});
+  const other=await independent.newPage();
+  await other.addInitScript(()=>localStorage.setItem('santinos-guia-reserva-v1','seen'));
+  await other.route('**/*',async route=>{
+   const req=route.request();if(new URL(req.url()).origin!==origin)return route.abort();
+   const hdr=new Headers(req.headers());if(req.method()==='POST'){hdr.set('origin',origin);hdr.set('content-type','application/json')}
+   const res=await worker.fetch(new Request(req.url(),{method:req.method(),headers:hdr,body:req.postData()||undefined}),env);
+   return route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())});
+  });
+  if(other.routeWebSocket)await other.routeWebSocket('**/*',ws=>ws.close());
+  await other.goto(origin+'/');await other.locator('#mp-history-summary').click();
+  assert.equal(await other.locator('#mp-history-list button').count(),0);
+  await other.waitForFunction(()=>document.querySelector('#mp-history-list').textContent.includes('No hay reservas guardadas'));
+  assert.equal(await other.locator('#mp-result').isVisible(),false);
+  await independent.close();
+  if(immediateCash&&name.startsWith('iPhone')){
+   // Another tab on the SAME browser may see local history. A confirmed device
+   // clear must remove it from all tabs without affecting the actual booking.
+   const sibling=await ctx.newPage();
+   await sibling.addInitScript(()=>localStorage.setItem('santinos-guia-reserva-v1','seen'));
+   await sibling.route('**/*',async route=>{
+    const req=route.request();if(new URL(req.url()).origin!==origin)return route.abort();
+    const hdr=new Headers(req.headers());if(req.method()==='POST'){hdr.set('origin',origin);hdr.set('content-type','application/json')}
+    const res=await worker.fetch(new Request(req.url(),{method:req.method(),headers:hdr,body:req.postData()||undefined}),env);
+    return route.fulfill({status:res.status,headers:Object.fromEntries(res.headers),body:Buffer.from(await res.arrayBuffer())});
+   });
+   if(sibling.routeWebSocket)await sibling.routeWebSocket('**/*',ws=>ws.close());
+   await sibling.goto(origin+'/');await sibling.locator('#mp-history-summary').click();
+   await sibling.waitForFunction(()=>document.querySelectorAll('#mp-history-list button').length===2);
+   await sibling.locator('#mp-history-list button').first().click();
+   await sibling.waitForFunction(()=>document.querySelector('#mp-history-detail').textContent.includes('DEMO-2'));
+   await page.evaluate(()=>localStorage.setItem('unrelated-fixture','preserve-me'));
+   page.once('dialog',async dialog=>{assert.equal(dialog.type(),'confirm');await dialog.accept()});
+   await page.locator('#mp-private-clear').click();
+   for(const target of [page,sibling]){
+    await target.waitForFunction(()=>!localStorage.getItem('santino-reservas-confirmadas-v1')&&!localStorage.getItem('santino-reserva-v2')&&document.querySelector('#mp-history-detail')?.hidden&&document.querySelector('#mp-history-listbox')?.open===false);
+    assert.equal(await target.locator('#mp-history-list button').count(),0);
+    assert.equal(await target.locator('#mp-result').isVisible(),false);
+   }
+   assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated-fixture')),'preserve-me');
+   assert.equal(mutations.length,2);
+   await sibling.close();
+   console.log('PASS shared browser clear removes history in both actual tabs, preserves unrelated keys and server fixtures');
+  }
+
   assert.equal(mutations.length,2);
   assert.deepEqual(errors,[]);
   console.log('PASS '+name+(immediateCash?' — immediate cash booked, email status, due amount and contact, two receipts.':' — legacy pending guards both directions, two persisted receipts, prior receipt lookup during pending.')+' No accidental cancellation or extra create, no horizontal overflow.');
