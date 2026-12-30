@@ -6,11 +6,11 @@ export function privateHistoryUI(html){
  const patch=(a,b)=>{if(out.indexOf(a)<0||out.indexOf(a)!==out.lastIndexOf(a))throw Error("Privacy marker mismatch: "+a.slice(0,70));out=out.replace(a,()=>b);};
  try{
   patch('<div class="mp-history-header"><strong>Mis reservas</strong><button type="button" id="mp-history-new">Hacer otra reserva</button></div>',
-   '<div class="mp-history-header"><strong>Mis reservas en este dispositivo</strong><button type="button" id="mp-history-new">Hacer otra reserva</button></div>');
+    '<div class="mp-history-header"><strong>Mis reservas en este dispositivo</strong><button type="button" id="mp-history-new">Reservar turno</button></div><p id="mp-history-empty" class="mp-history-empty" hidden role="status">Todavía no tenés reservas guardadas en este dispositivo.</p>' );
   patch('<summary id="mp-history-summary">Ver reservas anteriores</summary><p class="mp-history-note">Guardadas solo en este navegador. Consultá su estado actualizado antes de asistir.</p>',
    '<summary id="mp-history-summary">Abrir mis reservas</summary><p class="mp-history-note">Historial guardado solo en este navegador. Si compartís el dispositivo, otra persona puede abrirlo. No es una cuenta ni se comparte con otros dispositivos. Consultá el estado actualizado antes de asistir.</p>');
   patch('<div id="mp-history-detail" hidden aria-live="polite"></div>',
-   '<div id="mp-history-detail" hidden aria-live="polite"></div><div class="mp-private-actions"><button type="button" id="mp-private-clear">Borrar datos de este dispositivo</button><p id="mp-private-info" role="status" aria-live="polite">Guardá tu enlace privado antes de borrar. Esto no cancela ni elimina ningún turno o pago en Santino’s.</p></div>');
+   '<div id="mp-history-detail" hidden aria-live="polite"></div><div class="mp-private-actions" id="mp-private-actions" hidden><button type="button" id="mp-private-clear">Borrar datos de este dispositivo</button><p id="mp-private-info" role="status" aria-live="polite">Guardá tu enlace privado antes de borrar. Esto no cancela ni elimina ningún turno o pago en Santino’s.</p></div>');
   patch('      const MP_MAPS_URL=',`      // The generation marker contains no personal data; a clear in one tab
       // prevents stale tabs from restoring previous private data.
       const PRIVATE_GEN_KEY="santino-privacidad-generacion-v1",PRIVATE_TAB_KEY="santino-privacidad-generacion-tab-v1";
@@ -45,13 +45,21 @@ export function privateHistoryUI(html){
    `        // No dates, names, previous count or receipt rendered on a generic visit.
         // The user must explicitly open this disclosure. It is not authentication.
         box.hidden=false;
-        mpEl("mp-history-new").hidden=mpPendingStore(mpReadStore());
+        const stored=mpReadStore(),pending=mpPendingStore(stored),hasRows=rows.length>0;
+        const detailOpen=!mpEl("mp-history-detail").hidden;
+        const action=mpEl("mp-history-new"),empty=mpEl("mp-history-empty");
+        action.hidden=pending;
+        action.textContent=hasRows?"Hacer otra reserva":"Reservar turno";
+        empty.hidden=hasRows||detailOpen;
+        empty.textContent=pending?"Tenés una reserva en proceso. Consultá su estado antes de hacer otra.":"Todavía no tenés reservas guardadas en este dispositivo.";
         const disclosure=mpEl("mp-history-listbox");
-        disclosure.hidden=false;
+        disclosure.hidden=!hasRows;
+        // Hide irrelevant controls only. Keep the privacy action available if
+        // any saved receipt, pending lookup or private draft exists.
+        mpEl("mp-private-actions").hidden=!hasRows&&!stored&&!mpReadDraft()&&!detailOpen;
         mpEl("mp-history-summary").textContent="Abrir mis reservas";
-        if(!disclosure.open||!privateStillCurrent()){mpHistoryRenderKey="";list.replaceChildren();return}
-        const renderKey=JSON.stringify(rows);if(renderKey===mpHistoryRenderKey)return;mpHistoryRenderKey=renderKey;list.replaceChildren();
-        if(!rows.length){const empty=document.createElement("p");empty.textContent="No hay reservas guardadas en este navegador.";list.append(empty);return}`);
+        if(!hasRows||!disclosure.open||!privateStillCurrent()){mpHistoryRenderKey="";list.replaceChildren();return}
+        const renderKey=JSON.stringify(rows);if(renderKey===mpHistoryRenderKey)return;mpHistoryRenderKey=renderKey;list.replaceChildren();`);
   patch('      async function mpHistoryOpen(lookup){\n        if(!mpIsHex64(lookup))return;', '      async function mpHistoryOpen(lookup){\n        if(!privateStillCurrent()||!mpIsHex64(lookup))return;');
   patch('          if(epoch!==mpHistoryViewEpoch)return;\n          if(r.lookup!==lookup)', '          if(epoch!==mpHistoryViewEpoch||!privateStillCurrent())return;\n          if(r.lookup!==lookup)');
   patch('          const close=document.createElement("button");close.type="button";close.textContent="Cerrar detalle";',
@@ -145,6 +153,8 @@ export function privateHistoryUI(html){
 nombre.addEventListener('change',()=>{try{localStorage.setItem('santinos-nombre',nombre.value.trim())}catch(e){}});`,`// Name is entered for this booking; never autofill or persist it in site storage.
 try{localStorage.removeItem('santinos-nombre');sessionStorage.removeItem('santinos-nombre')}catch{}`);
   const style=`<style id="santino-private-history-style">
+   #mp-history-empty{margin:11px 0 1px;color:#d9dacf;font-size:.94rem;line-height:1.5}
+   #mp-history-empty[hidden],#mp-history-listbox[hidden],#mp-private-actions[hidden],#mp-history-new[hidden]{display:none!important}
    .mp-private-actions{margin-top:11px;padding-top:10px;border-top:1px solid #414633}
    #mp-private-clear{background:transparent!important;color:#f0f1e7!important;border:0!important;text-decoration:underline;text-underline-offset:3px;padding:7px 0;min-height:44px}
    #mp-private-info{font-size:.76rem;color:#c7c8bd;margin:5px 0 0;line-height:1.45}
