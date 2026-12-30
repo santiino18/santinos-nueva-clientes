@@ -20,7 +20,7 @@ try{
   {name:'iPhone 390',viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Version/18.2 Mobile/15E148 Safari/604.1'},
   {name:'Android 320',viewport:{width:320,height:650},isMobile:true,hasTouch:true}
  ]){
-  const {name,...opts}=screen,ctx=await browser.newContext({...opts,reducedMotion:'reduce'});
+  const {name,...opts}=screen,ctx=await browser.newContext({...opts,reducedMotion:immediateCash?'no-preference':'reduce'});
   const page=await ctx.newPage();
   await page.addInitScript(()=>localStorage.setItem('santinos-guia-reserva-v1','seen'));
   const posts=[],errors=[],mutations=[];let confirmed1=false,confirmed2=false;
@@ -61,9 +61,11 @@ try{
   await page.locator('#campo-telefono').fill('3411234567');
   await page.locator('#mp-email').fill('repeat@example.invalid');
   await page.locator('input[name="pay-method"][value="mp"]').check();
+  const atBanner=async()=>page.waitForFunction(()=>{const card=document.querySelector('#mp-result'),title=document.querySelector('#mp-title'),v=window.visualViewport,top=v?.offsetTop||0;return !card.hidden&&Math.abs(card.getBoundingClientRect().top-top-20)<8&&title.getBoundingClientRect().bottom<(v?.height||innerHeight)+top&&!document.documentElement.classList.contains('mp-status-travel')},{},{timeout:5000});
   const submit=()=>page.evaluate(()=>document.querySelector('#form-reserva').requestSubmit());
   await submit();
   await page.waitForFunction(()=>document.querySelector('#mp-title').textContent==='Pago en procesamiento');
+  await atBanner();
   assert.equal(mutations.length,1);
   assert.equal(await page.locator('#mp-new-btn').isVisible(),false);
   await page.locator('.slot-btn').first().waitFor();
@@ -73,6 +75,7 @@ try{
   assert.equal(mutations.length,1,'pending MP must also block local submit');
   confirmed1=true;
   await page.waitForFunction(()=>document.querySelector('#mp-title').textContent.includes('CONFIRMADO'),{timeout:10000});
+  await atBanner();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('santino-reservas-confirmadas-v1')||'[]').length===1);
   assert.equal(await page.locator('.slot-btn.is-active').count(),0);
   await page.locator('#mp-new-btn').click();
@@ -83,6 +86,7 @@ try{
   await page.locator('input[name="pay-method"][value="local"]').check();await submit();
   if(immediateCash){
    await page.waitForFunction(()=>document.querySelector('#mp-message').textContent.includes('Pagá en efectivo'));
+   await atBanner();
    assert.equal(await page.locator('#mp-mail-pill').isVisible(),false);
    assert.ok((await page.locator('#mp-message').textContent()).includes('Pagá en efectivo'));
    assert.ok((await page.locator('#mp-detail').textContent()).includes('Importe a pagar'));
