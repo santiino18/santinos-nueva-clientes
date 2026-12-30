@@ -7,7 +7,7 @@
   <title>Santino’s — Barbería en Av. Pellegrini, Rosario · Cortes, Barba y Turnos</title>
   <meta
     name="description"
-    content="Santino’s Barbería en Av. Pellegrini, Rosario. Cortes clásicos y degradé, arreglo de barba con toalla caliente y reserva de turnos por WhatsApp."
+    content="Santino’s Barbería en Av. Pellegrini, Rosario. Cortes clásicos y degradé, arreglo de barba con toalla caliente y reserva de turnos online."
   />
   <!-- Tipografías editoriales: Bodoni Moda (serif de alto contraste) + Jost (sans geométrica minimalista) -->
   <style>
@@ -1231,7 +1231,7 @@
 .schedule-row .schedule-hours{min-width:0;text-align:right;white-space:normal;overflow-wrap:anywhere}
 </style>
 <meta property="og:title" content="Santino’s · Barbería">
-<meta property="og:description" content="Barbería Santino’s en Rosario: cortes, barba y mechas. Reservá tu turno por WhatsApp.">
+<meta property="og:description" content="Barbería Santino’s en Rosario: cortes, barba y mechas. Reservá tu turno online.">
 <meta property="og:type" content="website">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"HairSalon","name":"Santino’s","telephone":"+5493416806705","address":{"@type":"PostalAddress","streetAddress":"Av. Pellegrini 1648","addressLocality":"Rosario","addressRegion":"Santa Fe","addressCountry":"AR"}}</script>
 <style id="extras">
@@ -2241,7 +2241,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
           <span class="section-kicker">Reserva rápida</span>
           <h2 class="section-title" id="titulo-reservar">Agenda <span class="title-italic">tu corte</span></h2>
           <p class="section-desc">
-            Elegí tu barbero, día y horario. Tocá <strong>Reservar</strong> para enviar la solicitud a la agenda; después confirmala por WhatsApp.
+            Elegí tu barbero, día y horario. Tocá <strong>Reservar</strong> para confirmar tu turno si pagás en el local, o continuá a Mercado Pago.
           </p>
         </div>
 
@@ -2309,7 +2309,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
             <div class="booking-step">
               <label class="step-label" for="campo-telefono">6. Tu teléfono</label>
               <input class="dark-input" id="campo-telefono" type="tel" autocomplete="tel" maxlength="28" placeholder="Ej. 341..." required />
-              <p class="section-desc" style="font-size:.8rem;margin-top:8px">Tu nombre y teléfono quedan en la agenda privada de Santino’s para gestionar la solicitud. No se publican.</p>
+              <p class="section-desc" style="font-size:.8rem;margin-top:8px">Tu nombre y teléfono quedan en la agenda privada de Santino’s para gestionar tu reserva. No se publican.</p>
             </div>
             <div class="booking-step" id="mp-email-wrap">
               <label class="step-label" for="mp-email">7. Tu correo</label>
@@ -2319,10 +2319,10 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
             <div class="booking-step" id="mp-choice-wrap" hidden>
               <span class="step-label">8. ¿Cómo querés pagar?</span>
               <div class="mp-choice" role="radiogroup" aria-label="Método de pago">
-                <label class="mp-option"><input type="radio" name="pay-method" value="local" checked><span><strong>Pagar en el local</strong><small>Solicitá el turno y confirmalo por WhatsApp.</small></span></label>
+                <label class="mp-option"><input type="radio" name="pay-method" value="local" checked><span><strong>Pagar en el local</strong><small>Confirmación inmediata. Pagá en efectivo cuando vengas.</small></span></label>
                 <label class="mp-option"><input type="radio" name="pay-method" value="mp"><span><strong>Mercado Pago</strong><small>Pagá el total del servicio en un checkout seguro.</small></span></label>
               </div>
-              <p class="mp-info">Tenés 20 minutos para completar el pago en Mercado Pago. Si querés cancelar antes de pagar, podés hacerlo de forma segura desde la pantalla de estado.</p>
+              <p id="mp-online-info" class="mp-info" hidden>Tenés 20 minutos para completar el pago en Mercado Pago. Si querés cancelar antes de pagar, podés hacerlo de forma segura desde la pantalla de estado.</p>
               <p class="mp-test" id="mp-test-label" hidden>Modo de prueba: no hay cobros reales. Utilizá la cuenta y los medios de pago de prueba de Mercado Pago.</p>
             </div>
             <div class="mp-active-guard" id="mp-active-guard" hidden>
@@ -2342,11 +2342,11 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M20 6 9 17l-5-5"></path>
               </svg>
-              <span>Solicitud guardada · Falta confirmar</span>
+              <span>Reserva registrada</span>
             </p>
 
             <p class="stale-notice" id="aviso-cambio">
-              La solicitud anterior ya fue guardada. Si querés cambiarla, consultá por WhatsApp antes de enviar otra.
+              Tu reserva anterior se conserva. Si querés modificarla, consultá por WhatsApp.
             </p>
 
             <div class="whatsapp-bubble">
@@ -2361,7 +2361,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
                 class="btn-open-wa shine shine-claro" style="--shine-delay:.3s"
                 id="link-abrir-whatsapp"
               >
-                <span>Abrir en WhatsApp</span>
+                <span>Consultar por WhatsApp</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M7 17 17 7"></path>
                   <path d="M7 7h10v10"></path>
@@ -2547,7 +2547,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
       }
       function mpUpdateChoice(){
         const info=datosAgenda?.payments,visible=!!info?.enabled;
-        mpEl("mp-choice-wrap").hidden=!visible;mpEl("mp-test-label").hidden=info?.mode!=="test";
+        mpEl("mp-choice-wrap").hidden=!visible;mpEl("mp-test-label").hidden=info?.mode!=="test"||!mpSelected();mpEl("mp-online-info").hidden=!mpSelected();
         if(!visible){document.querySelector('input[name="pay-method"][value="local"]').checked=true}
         mpEl("mp-email-wrap").hidden=false;
         btnReservar.querySelector("span").textContent=mpSelected()?(info.mode==="test"?"Simular pago":"Pagar"):"Reservar";
@@ -2593,6 +2593,13 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
           }catch{mpScheduleEmailCheck(r)}
         },delay);
       }
+      function mpCashAmount(r){
+        const n=r.price??r.amount;return typeof n==="number"&&Number.isFinite(n)&&n>=0?"$"+n.toLocaleString("es-AR"):"Consultá por WhatsApp";
+      }
+      function mpCashContact(r){
+        const code=r.code||("SNT-"+String(r.reference||"").replace(/-/g,"").slice(0,8).toUpperCase());
+        return "https://wa.me/"+MP_WA_PHONE+"?text="+encodeURIComponent("¡Hola, Santino’s! Quiero consultar el importe o modificar mi reserva "+code+(r.service?" ("+r.service+")":"")+".");
+      }
       function mpRenderTicket(r){
         const box=mpEl("mp-detail");box.replaceChildren();
         if(!r?.service){box.hidden=true;return}
@@ -2604,6 +2611,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
           ["Fecha",mpLongDate(r.day),false],
           ["Hora",(typeof r.start==="number"?aHora(r.start)+" hs":""),false],
           ["Duración",(r.min?r.min+" min":""),false],
+          ...(r.mode==="local"&&r.payment==="local_confirmed"?[["Medio de pago","Efectivo en el local",false],[r.booking==="done"?"Importe del servicio":"Importe a pagar",mpCashAmount(r),false]]:[]),
           ["Dirección",r.address||"Av. Pellegrini 1648, Rosario",false]
         ];
         rows.forEach(([label,val,isCode])=>{
@@ -2624,7 +2632,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
         const prevStore=mpReadStore();
         const sameLookup=prevStore&&prevStore.lookup===mpLookup;
         const alreadyAnimated=!!(sameLookup&&prevStore.animated);
-        const confirmed=((r.payment==="paid"&&r.booking==="booked")||r.payment==="local_confirmed");
+        const confirmed=(["booked","done"].includes(r.booking)&&((r.payment==="paid"&&r.mode!=="test")||r.payment==="local_confirmed"));
         const isTestPaid=r.payment==="test_paid";
         const isAttemptRejected=r.payment==="checkout"&&!!r.attempt_rejected;
         const isRejected=r.payment==="failed"||isAttemptRejected;
@@ -2668,7 +2676,7 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
         secRow.hidden=true;mapsBtn.hidden=true;calBtn.hidden=true;
         calMenu.hidden=true;calBtn.setAttribute("aria-expanded","false");
         cancelBtn.hidden=true;cancelBtn.disabled=mpCancelling;
-        waBtn.hidden=true;
+        waBtn.hidden=true;waBtn.textContent="Consultar por WhatsApp";
         newBtn.hidden=true;
         autoRow.hidden=true;
 
@@ -2688,9 +2696,10 @@ body.is-viewing-mp #arriba{opacity:0!important;visibility:hidden!important;point
             newBtn.hidden=false;newBtn.textContent="Volver al formulario";
             footEl.textContent="Modo prueba aislado: no genera turnos ni correos en producción.";
           }else{
-            stateEl.textContent="RESERVA CONFIRMADA";
-            titleEl.textContent="¡TU TURNO ESTÁ CONFIRMADO!";
-            msgEl.textContent=(r.customer?"¡Hola, "+r.customer+"! ":"¡Hola! ")+"Te esperamos en Santino’s. Guardá tu código de reserva.";
+            stateEl.textContent=r.booking==="done"?"TURNO REALIZADO":"RESERVA CONFIRMADA";
+            titleEl.textContent=r.booking==="done"?"¡GRACIAS POR ELEGIRNOS!":"¡TU TURNO ESTÁ CONFIRMADO!";
+            msgEl.textContent=r.booking==="done"?"Tu turno ya fue realizado. Podés reservar de nuevo.":(r.customer?"¡Hola, "+r.customer+"! ":"¡Hola! ")+"Te esperamos en Santino’s. "+(r.mode==="local"?"Tu turno ya está confirmado. Pagá en efectivo en el local.":"Guardá tu código de reserva.");
+            if(r.mode==="local"){waBtn.hidden=false;waBtn.textContent="Consultar importe o cambiar turno";waBtn.href=mpCashContact(r)}
             mpRenderTicket(r);
             viewBtn.hidden=false;
             secRow.hidden=false;mapsBtn.hidden=false;calBtn.hidden=false;
