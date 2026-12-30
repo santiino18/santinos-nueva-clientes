@@ -32,7 +32,7 @@ test("CSRF/content type limits, isolated failures and existing agenda remains av
 });
 test("worker serves actual review UI, no production fixture, token uses fragment and comment via textContent",async()=>{
  const h=makeHarness(),html=await(await h.api("/")).text();
- assert.equal(html.match(/id="sg-dialog"/g).length,1);assert.equal(html.match(/id="santino-guide-js"/g).length,1);assert(html.includes('id="opiniones"'));assert(html.includes('id="rv-form"'));assert(html.includes('id="santino-reviews-js"'));
+ assert(!html.includes('id="sg-dialog"'));assert(!html.includes('id="santino-guide-js"'));assert(!html.includes('id="santino-ai"'));assert(html.includes('id="opiniones"'));assert(html.includes('id="rv-form"'));assert(html.includes('id="santino-reviews-js"'));
  assert(html.includes('#opinar='));assert(html.includes('history.replaceState'));assert(html.includes('textContent=text'));
  assert(!html.includes("EJEMPLOS FICTICIOS"));assert(!html.includes("Demo 01"));
  assert(html.includes('r.name||"Cliente anónimo"'));assert(html.includes('el("rv-summary").hidden=!hasOpinions'));assert(html.includes("vacío = anónimo"));assert(html.includes("https://wa.me/5493416806705?text="));

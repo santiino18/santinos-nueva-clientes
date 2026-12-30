@@ -1,7 +1,6 @@
 import html from "./clientes-horarios.html";
 import reviewsHTML from "./client-reviews.html";
 import {serve} from "./routing.js";
-import {injectTutorial} from "./tutorial.js";
 import {prioritizeCatalog} from "./catalog-order.js";
 import {useBookingMessage} from "./booking-message.js";
 import {fastPaymentUX} from "./payment-ux.js";
@@ -13,5 +12,21 @@ import {cancelledNoticeUI} from "./cancelled-notice.js";
 import {repeatBookingUI} from "./repeat-booking.js";
 import {statusNavigationUI} from "./status-navigation.js";
 import {privateHistoryUI} from "./private-history.js";
-const customerPage=privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(injectTutorial(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(html)))).replace("</main>",reviewsHTML+"</main>")))))))));
-export default {fetch(req,env){return serve(req,env,"client",customerPage)}};
+
+// The customer site is direct booking. Remove the legacy stylist's entire
+// section and its independent client script/styles before serving the page.
+// The guided tour is no longer injected.
+export function removeCustomerAssistant(page) {
+  return page
+    .replace(/<style id="santino-ai(?:87)?-style">[\s\S]*?<\/style>/g, "")
+    .replace(/<section class="sai" id="santino-ai"(?=\s|>)[^>]*>[\s\S]*?<\/section>/g, "")
+    .replace(/<script id="santino-ai-js">[\s\S]*?<\/script>/g, "");
+}
+
+const customerPage=privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>"))))))));
+export default {fetch(req,env){
+  // Prevent the old customer AI endpoint from creating new requests.
+  if(new URL(req.url).pathname === "/api/ai")
+    return Response.json({error:"Esta función no está disponible."},{status:404,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+  return serve(req,env,"client",customerPage);
+}};

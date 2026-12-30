@@ -43,5 +43,5 @@ test('the served worker contains the new template and no legacy WhatsApp request
   assert.ok(page.includes('📋 *DETALLES DE MI RESERVA*'));
   assert.ok(page.includes('Quisiera consultar el importe o modificar mi reserva. ¡Gracias! ✂️'));
   assert.ok(!page.includes('Envié esta solicitud de turno:'));
-  assert.ok(page.includes('id="sg-dialog"')&&page.includes('id="opiniones"'));
+  assert.ok(!page.includes('id="sg-dialog"')&&page.includes('id="opiniones"'));
 });

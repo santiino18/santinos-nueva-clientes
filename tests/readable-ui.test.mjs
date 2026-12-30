@@ -37,7 +37,9 @@ test('actual client worker returns readable UI with all previous improvements, s
  const page=await r.text();
  assert.equal(r.status,200);
  assert.equal(page.match(/id="santino-readable-ui"/g).length,1);
- assert.ok(page.indexOf('id="santino-readable-ui"')>page.indexOf('id="santino-guide-style"'));
- for(const marker of ['id="sg-dialog"','id="opiniones"','santino-fast-payment-style','DETALLES DE MI RESERVA','santinoAgendaInflight','/api/mp/start','/api/request','/api/mp/cancel'])assert.ok(page.includes(marker),marker);
+ assert.ok(!page.includes('id="santino-guide-style"'));
+ for(const marker of ['id="opiniones"','santino-fast-payment-style','DETALLES DE MI RESERVA','santinoAgendaInflight','/api/mp/start','/api/request','/api/mp/cancel'])assert.ok(page.includes(marker),marker);
+ for(const id of ['sg-dialog','sg-help','santino-guide-js','santino-ai','sai-trigger','santino-ai-js'])assert.ok(!page.includes('id="'+id+'"'),id);
+ assert.equal((await worker.fetch(new Request('https://client.example/api/ai',{method:'POST'}),{})).status,404);
  for(const m of page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))if(m[1].trim()&&!m[0].startsWith('<script type="application/ld+json"'))new vm.Script(m[1]);
 });

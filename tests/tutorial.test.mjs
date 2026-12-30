@@ -7,9 +7,9 @@ import { injectTutorial } from '../tutorial.js';
 const html=readFileSync(new URL('../clientes-horarios.html',import.meta.url),'utf8');
 const worker=readFileSync(new URL('../worker.js',import.meta.url),'utf8');
 
-test('Worker injects a single tutorial while preserving the entire booking page',()=>{
+test('Legacy tutorial injection remains isolated and is no longer used by the customer Worker',()=>{
   const out=injectTutorial(html);
-  assert.ok(worker.includes('injectTutorial('));
+  assert.ok(!worker.includes('injectTutorial('));
   assert.equal(out.match(/id="sg-dialog"/g).length,1);
   assert.equal(out.match(/id="santino-guide-js"/g).length,1);
   assert.equal(out.match(/id="santino-guide-style"/g).length,1);
