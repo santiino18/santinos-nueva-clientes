@@ -31,7 +31,5 @@
       }
     ]
   },
-  // Deliberately avoid binding preview frontend to production agenda or reviews.
-  // Production API simulation is exercised by the integration/browser fixtures.
   "previews": {}
 }
