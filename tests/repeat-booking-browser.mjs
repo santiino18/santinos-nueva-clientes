@@ -16,7 +16,7 @@ const fixtures={
 };
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
 try{
- for(const screen of [
+ for(const immediateCash of [false,true])for(const screen of [
   {name:'iPhone 390',viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 Version/18.2 Mobile/15E148 Safari/604.1'},
   {name:'Android 320',viewport:{width:320,height:650},isMobile:true,hasTouch:true}
  ]){
@@ -36,7 +36,7 @@ try{
    if(req.method!=='POST')return Response.json({error:'Synthetic unavailable'},{status:404});
    const b=await req.json();posts.push({path:u.pathname,body:b});
    if(u.pathname==='/api/mp/start'){mutations.push({type:'mp',...b});return Response.json(view(first))}
-   if(u.pathname==='/api/request'){mutations.push({type:'local',...b});return Response.json({...fixtures.second,status:'pending',email_sent:false})}
+   if(u.pathname==='/api/request'){mutations.push({type:'local',...b});if(immediateCash){confirmed2=true;return Response.json({...view(second),status:'booked',email_sent:false,email_state:'queued'})}return Response.json({...fixtures.second,status:'pending',email_sent:false})}
    if(['/api/mp/status','/api/booking'].includes(u.pathname))return view(b.lookup)?Response.json(view(b.lookup)):Response.json({error:'Not found'},{status:404});
    if(u.pathname==='/api/mp/cancel'){mutations.push({type:'cancel',...b});return Response.json({error:'Unexpected cancellation'},{status:400})}
    return Response.json({error:'Unexpected POST'},{status:400});
@@ -81,6 +81,23 @@ try{
   assert.equal(await page.locator('#mp-email').inputValue(),'repeat@example.invalid');
   await page.locator('.slot-btn').nth(1).waitFor();await page.locator('.slot-btn').nth(1).click();
   await page.locator('input[name="pay-method"][value="local"]').check();await submit();
+  if(immediateCash){
+   await page.waitForFunction(()=>document.querySelector('#mp-message').textContent.includes('Pagá en efectivo'));
+   assert.equal(await page.locator('#mp-mail-pill').isVisible(),false);
+   assert.ok((await page.locator('#mp-message').textContent()).includes('Pagá en efectivo'));
+   assert.ok((await page.locator('#mp-detail').textContent()).includes('Importe a pagar'));
+   assert.ok((await page.locator('#mp-detail').textContent()).includes('$20.000'));
+   assert.ok(await page.locator('#mp-wa-btn').isVisible());
+   assert.match(decodeURIComponent(await page.locator('#mp-wa-btn').getAttribute('href')),/wa.me\/5493416806705.*modificar mi reserva DEMO-2/);
+   assert.equal(await page.locator('#resultado-whatsapp').isVisible(),false);
+   await page.locator('#mp-history-summary').click();
+   await page.locator('#mp-history-list button').first().click();
+   await page.waitForFunction(()=>document.querySelector('#mp-history-detail').textContent.includes('DEMO-2'));
+   assert.ok((await page.locator('#mp-history-detail').textContent()).includes('Efectivo en el local · Importe a pagar: $20.000'));
+   assert.equal(mutations.length,2);
+   await page.locator('#mp-mail-pill').waitFor({timeout:10000});
+   assert.ok(posts.some(x=>x.path==='/api/booking'&&x.body.lookup===second));
+  }else{
   await page.waitForFunction(()=>document.querySelector('#mp-title').textContent==='Tu solicitud está pendiente');
   assert.equal(mutations.length,2);
   assert.equal(mutations[0].start,660);assert.equal(mutations[1].start,700);
@@ -97,6 +114,7 @@ try{
   await page.locator('input[name="pay-method"][value="mp"]').check();await submit();await page.waitForTimeout(150);
   assert.equal(mutations.length,2,'pending local blocks new MP submit');
   confirmed2=true;
+  }
   await page.waitForFunction(()=>document.querySelector('#mp-title').textContent.includes('CONFIRMADO'),{timeout:10000});
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('santino-reservas-confirmadas-v1')));
   assert.deepEqual(new Set(saved.map(i=>i.lookup)),new Set([first,second]));
@@ -112,7 +130,7 @@ try{
   assert.equal(await page.locator('#mp-history-list button').count(),2);
   assert.equal(mutations.length,2);
   assert.deepEqual(errors,[]);
-  console.log('PASS '+name+' — paid → local, pending guards both directions, two persisted receipts, prior receipt lookup during pending, no accidental cancellation or extra create, no horizontal overflow.');
+  console.log('PASS '+name+(immediateCash?' — immediate cash booked, email status, due amount and contact, two receipts.':' — legacy pending guards both directions, two persisted receipts, prior receipt lookup during pending.')+' No accidental cancellation or extra create, no horizontal overflow.');
   await ctx.close();
  }
 }finally{await browser.close()}

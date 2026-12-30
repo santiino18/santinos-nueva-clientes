@@ -88,7 +88,7 @@ test('all unresolved states block reset/new booking without clearing active look
  // idempotent retry of the same request retains the existing retry path.
  assert.ok(page.includes('if(mpPendingStore(existingStore)&&!(retryRequest&&retryRequest.signature===attemptSignature&&existingStore.lookup===mpLookup))'));
  assert.ok(page.includes('if(stored&&(!mpStoreExpired(stored)||mpPendingStore(stored)))'));
- assert.ok(page.includes('payment:localStatus,booking:r.status,mode:"local",amount:r.price'));
+ assert.ok(page.includes('payment:localStatus,booking,mode:"local",amount:r.price??r.amount'));
 });
 test('stale email-status reply is discarded after resetting to a new reservation',async()=>{
  const h=harness(),c=h.ctx;
@@ -100,4 +100,27 @@ test('stale email-status reply is discarded after resetting to a new reservation
  c.mpLookup=second;c.mpStatusEpoch++;
  resolve({...paid,email_sent:true});await pending;
  assert.deepEqual(h.calls,[]);
+});
+
+
+test('cash receipt uses server amount and code; access contains neither lookup token nor personal details',async()=>{
+ const h=harness(),c=h.ctx;
+ c.MP_WA_PHONE='5493416806705';
+ const cashSource=page.slice(page.indexOf('      function mpCashAmount('),page.indexOf('      function mpRenderTicket('));
+ vm.runInContext(cashSource,c);
+ const r={...local,price:23000,amount:0,email_sent:false,has_email:true};
+ assert.equal(c.mpCashAmount(r),'$23.000');
+ assert.equal(c.mpCashAmount({...r,price:undefined,amount:20000}),'$20.000');
+ assert.equal(c.mpCashAmount({...r,price:null,amount:undefined}),'Consultá por WhatsApp');
+ const href=decodeURIComponent(c.mpCashContact(r));
+ assert.match(href,/https:\/\/wa.me\/5493416806705.*modificar mi reserva DEMO-1/);
+ assert.doesNotMatch(href,/Synthetic|repeat@example.invalid|a{64}|b{64}/);
+ h.setReply(r);await c.mpHistoryOpen(second);
+ const content=h.el('mp-history-detail').children;
+ assert.ok(content.some(el=>el.textContent==='Efectivo en el local · Importe a pagar: $23.000'));
+ assert.ok(content.some(el=>el.href&&decodeURIComponent(el.href)===href));
+ assert.ok(page.includes('mpScheduleEmailCheck(localReceipt)'));
+ assert.ok(page.includes('mailEl.hidden=!(confirmed&&r.email_sent===true)'));
+ assert.ok(!page.includes('esperando confirmación por WhatsApp'));
+ assert.ok(!page.includes('confirmalo por WhatsApp'));
 });

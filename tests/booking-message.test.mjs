@@ -7,14 +7,14 @@ const html=readFileSync(new URL('../clientes-horarios.html',import.meta.url),'ut
 const r={service:'Taper Fade',barber:'Lautaro',day:'2026-12-30',start:1050,price:20000,min:40,reference:'demo-reference'};
 test('exact approved WhatsApp template, including blank lines and emojis',()=>{
   assert.equal(formatBookingMessage(r,'Santino'),[
-    '¡Hola, Santino’s! 💈','Solicité un turno a través de la web.','','📋 *DETALLES DE MI RESERVA*','',
+    '¡Hola, Santino’s! 💈','Reservé un turno a través de la web.','','📋 *DETALLES DE MI RESERVA*','',
     'Cliente: Santino','Servicio: Taper Fade','Barbero: Lautaro','Fecha: miércoles 30 de diciembre','Horario: 17:30 hs',
-    'Duración: 40 minutos','Importe: $20.000','','¿Podrían confirmarme el turno? ¡Nos vemos pronto! ✂️','','Referencia de reserva: demo-reference'
+    'Duración: 40 minutos','Importe a pagar en el local: $20.000','','Quisiera consultar el importe o modificar mi reserva. ¡Gracias! ✂️','','Referencia de reserva: demo-reference'
   ].join('\n'));
 });
 test('server response governs service, assigned barber, date, amount, duration and reference',()=>{
   const msg=formatBookingMessage({...r,customer:'Cliente de prueba',service:'Mullet Moderno',barber:'Nicolás',day:'2027-01-02',start:660,price:24000,min:50,reference:'another-demo'},'fallback');
-  for(const expected of ['Cliente: Cliente de prueba','Servicio: Mullet Moderno','Barbero: Nicolás','Fecha: sábado 2 de enero','Horario: 11:00 hs','Duración: 50 minutos','Importe: $24.000','Referencia de reserva: another-demo'])assert.ok(msg.includes(expected),expected);
+  for(const expected of ['Cliente: Cliente de prueba','Servicio: Mullet Moderno','Barbero: Nicolás','Fecha: sábado 2 de enero','Horario: 11:00 hs','Duración: 50 minutos','Importe a pagar en el local: $24.000','Referencia de reserva: another-demo'])assert.ok(msg.includes(expected),expected);
   assert.equal(decodeURIComponent(encodeURIComponent(msg)),msg);
   assert.ok(!msg.includes('demo-reference'));
 });
@@ -41,7 +41,7 @@ test('the served worker contains the new template and no legacy WhatsApp request
   assert.equal(res.status,200);
   const page=await res.text();
   assert.ok(page.includes('📋 *DETALLES DE MI RESERVA*'));
-  assert.ok(page.includes('¿Podrían confirmarme el turno? ¡Nos vemos pronto! ✂️'));
+  assert.ok(page.includes('Quisiera consultar el importe o modificar mi reserva. ¡Gracias! ✂️'));
   assert.ok(!page.includes('Envié esta solicitud de turno:'));
   assert.ok(page.includes('id="sg-dialog"')&&page.includes('id="opiniones"'));
 });
