@@ -16,12 +16,13 @@ export function fastPaymentUX(html) {
     const stop='          footEl.textContent="No ingreses datos de tarjetas en esta web. Confirmamos el estado desde el servidor.";';
     const i=out.indexOf(start),j=out.indexOf(stop,i);
     if(i<0||j<0)throw Error('Payment status branch mismatch');
-    out=out.slice(0,i)+`          const uncertainReturn=mpReturnHint==="success"||mpReturnHint==="pending";
+    out=out.slice(0,i)+`          const localVerifying=r.mode==="local"&&r.payment==="verifying";
+          const uncertainReturn=mpReturnHint==="success"||mpReturnHint==="pending";
           const showPayActions=!isLocalPending&&r.payment==="checkout"&&link&&!r.has_activity&&!uncertainReturn;
-          stateEl.textContent=isLocalPending?"SOLICITUD PENDIENTE":showPayActions?"PAGO PENDIENTE":r.payment==="processing"?"EN PROCESAMIENTO":"CONFIRMACIÓN PENDIENTE";
-          titleEl.textContent=isLocalPending?"Tu solicitud está pendiente":showPayActions?"Pago sin completar":r.payment==="processing"?"Pago en procesamiento":"Consultando tu pago";
-          if(isLocalPending){
-            msgEl.textContent="Tu turno está reservado por 20 minutos esperando confirmación por WhatsApp.";
+          stateEl.textContent=localVerifying?"CONSULTANDO RESERVA":isLocalPending?"SOLICITUD PENDIENTE":showPayActions?"PAGO PENDIENTE":r.payment==="processing"?"EN PROCESAMIENTO":"CONFIRMACIÓN PENDIENTE";
+          titleEl.textContent=localVerifying?"Consultando tu reserva":isLocalPending?"Tu solicitud está pendiente":showPayActions?"Pago sin completar":r.payment==="processing"?"Pago en procesamiento":"Consultando tu pago";
+          if(localVerifying||isLocalPending){
+            msgEl.textContent="Estamos consultando el estado de tu reserva. Si necesitás ayuda, escribinos por WhatsApp.";
             waBtn.hidden=false;
           }else if(showPayActions){
             msgEl.textContent="Todavía no hay un pago confirmado. Podés continuar en Mercado Pago o cancelar la reserva.";
@@ -38,6 +39,7 @@ export function fastPaymentUX(html) {
           if(!isLocalPending){autoRow.hidden=false;mpEl("mp-auto-text").textContent="Estado actualizado automáticamente"}
           mpRenderTicket(r);
 `+out.slice(j);
+    replace(stop,'          footEl.textContent=r.mode==="local"?"Consultá el estado actualizado de tu reserva desde Santino’s.":"No ingreses datos de tarjetas en esta web. Confirmamos el estado desde el servidor.";');
     // No 6-second artificial gate. Poll at the backend's documented-in-code
     // 1.5 second reconciliation cadence, then back off below its per-IP limit.
     replace('if(elapsed<30000)return 2000;\n        if(elapsed<90000)return 5000;', 'if(elapsed<15000)return 1500;\n        if(elapsed<60000)return 2500;\n        if(elapsed<90000)return 5000;');

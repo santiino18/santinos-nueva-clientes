@@ -13,7 +13,7 @@ export function formatBookingMessage(r, customer) {
   const price = Number(r.price).toLocaleString('es-AR');
   return [
     '¡Hola, Santino’s! 💈',
-    'Solicité un turno a través de la web.',
+    'Reservé un turno a través de la web.',
     '',
     '📋 *DETALLES DE MI RESERVA*',
     '',
@@ -23,9 +23,9 @@ export function formatBookingMessage(r, customer) {
     'Fecha: ' + day,
     'Horario: ' + time + ' hs',
     'Duración: ' + r.min + ' minutos',
-    'Importe: $' + price,
+    'Importe a pagar en el local: $' + price,
     '',
-    '¿Podrían confirmarme el turno? ¡Nos vemos pronto! ✂️',
+    'Quisiera consultar el importe o modificar mi reserva. ¡Gracias! ✂️',
     '',
     'Referencia de reserva: ' + r.reference
   ].join('\n');

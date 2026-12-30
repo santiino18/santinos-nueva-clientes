@@ -86,8 +86,8 @@ const browserScript = String.raw`;(function guide() {
     {title:'Elegí el corte.',accent:'Tu estilo, tus reglas.',copy:'Mirá el catálogo: cada servicio tiene su precio y duración. Elegí el que más te guste.',targets:['#card-foto-mullet','#titulo-servicios']},
     {title:'Armá tu turno.',accent:'El momento es tuyo.',copy:'Elegí barbero o Cualquiera disponible. Después marcá día y horario libre.',targets:['#barber-grid .barber-card','#barber-grid','#campo-dia','#label-paso-hora']},
     {title:'Tus datos.',accent:'Así de simple.',copy:'En la reserva real, completá tu nombre, teléfono y correo. Nada más.',targets:['#campo-nombre']},
-    {title:'Confirmá.',accent:'A un toque.',copy:'Pagá en el local y confirmá por WhatsApp, o elegí Mercado Pago si está disponible. Tocá Reservar.',targets:['#mp-choice-wrap .mp-option','#btn-reservar','#barra-inferior']},
-    {title:'¡Listo!',accent:'Nos vemos ahí.',copy:'Revisá el estado y guardá el enlace. Si pagás en el local, confirmá tu turno por WhatsApp.',targets:['#mp-view-btn','#mp-result'],sample:'Después de reservar: Ver mi turno'}
+    {title:'Confirmá.',accent:'A un toque.',copy:'Elegí efectivo para confirmar tu turno al instante, o Mercado Pago si está disponible. Tocá Reservar.',targets:['#mp-choice-wrap .mp-option','#btn-reservar','#barra-inferior']},
+    {title:'¡Listo!',accent:'Nos vemos ahí.',copy:'Revisá el estado y guardá el enlace. Si elegiste efectivo, pagás cuando vengas; consultanos por WhatsApp si necesitás cambiar algo.',targets:['#mp-view-btn','#mp-result'],sample:'Después de reservar: Ver mi turno'}
   ];
   const heading=get('sg-title'), titleMain=get('sg-title-main'), titleAccent=get('sg-title-accent'), copy=get('sg-copy'), sample=get('sg-sample'), direction=get('sg-direction'), hole=get('sg-hole');
   const next=get('sg-next'), prev=get('sg-prev'), skip=get('sg-skip'), count=get('sg-count'), progress=get('sg-progress');
