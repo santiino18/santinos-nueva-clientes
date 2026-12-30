@@ -27,6 +27,7 @@ function harness({local=new Map(),session=new Map(),url='https://fixture.invalid
    mpPollMode:'mp',mpMailAttempt:0,mpPollStart:0,mpReturnHint:'',retryRequest:null,
    enviando:busy,mpCancelling:false,mpRetrying:false,mpRedirecting:false,
    mpReadStore:()=>ctx.privateStillCurrent()?JSON.parse(local.get(storeKey)||session.get(storeKey)||'null'):null,
+   mpReadDraft:()=>session.has(draftKey)?{}:null,
    mpClearStore:()=>{local.delete(storeKey);session.delete(storeKey);calls.push('store-clear')},
    mpStopTimers(){},mpClearCancelNotice(){},mpStopTravel(){},mpUpdateGuard(){},
    mpShow:r=>calls.push(['show',r.lookup]),mpCheck:()=>calls.push('check'),
@@ -108,4 +109,32 @@ test('stale profile generation clears older tab session on bootstrap, never loca
  const session=new Map([['santino-privacidad-generacion-tab-v1','old-generation'],[storeKey,'old token'],[draftKey,'old contact'],['unrelated','keep']]);
  harness({local,session});
  assert.equal(session.has(storeKey),false);assert.equal(session.has(draftKey),false);assert.equal(session.get('unrelated'),'keep');assert.equal(local.get('unrelated'),'keep');
+});
+
+test('empty state has one direct CTA, no irrelevant history disclosure, and no mutation',()=>{
+ const H=harness();H.ctx.mpHistoryRender();
+ assert.equal(H.el('mp-history-new').textContent,'Reservar turno');
+ assert.equal(H.el('mp-history-new').hidden,false);
+ assert.equal(H.el('mp-history-empty').hidden,false);
+ assert.match(H.el('mp-history-empty').textContent,/Todavía no tenés reservas guardadas/);
+ assert.equal(H.el('mp-history-listbox').hidden,true);
+ assert.equal(H.el('mp-private-actions').hidden,true);
+ assert.deepEqual(H.calls,[]);assert.equal(H.local.size,0);
+ H.ctx.mpHistoryRemember({lookup:a,payment:'local_confirmed',mode:'local',booking:'booked',day:'2027-01-05',start:600});
+ H.ctx.mpHistoryRender();
+ assert.equal(H.el('mp-history-new').textContent,'Hacer otra reserva');
+ assert.equal(H.el('mp-history-empty').hidden,true);
+ assert.equal(H.el('mp-history-listbox').hidden,false);
+ assert.equal(H.el('mp-private-actions').hidden,false);
+ assert.deepEqual(H.calls,[]);
+});
+test('pending payment and private draft remain visible to the correct owner without booking again',()=>{
+ const P=harness({local:new Map([[storeKey,JSON.stringify({lookup:a,state:'checkout',mode:'live'})]])});
+ P.ctx.mpHistoryRender();
+ assert.equal(P.el('mp-history-new').hidden,true);
+ assert.match(P.el('mp-history-empty').textContent,/reserva en proceso/);
+ assert.equal(P.el('mp-private-actions').hidden,false);assert.deepEqual(P.calls,[]);
+ const D=harness({session:new Map([[draftKey,'fixture']])});D.ctx.mpHistoryRender();
+ assert.equal(D.el('mp-private-actions').hidden,false);
+ assert.equal(D.el('mp-history-new').textContent,'Reservar turno');
 });
