@@ -12,6 +12,7 @@ import {cancelledNoticeUI} from "./cancelled-notice.js";
 import {repeatBookingUI} from "./repeat-booking.js";
 import {statusNavigationUI} from "./status-navigation.js";
 import {privateHistoryUI} from "./private-history.js";
+import {customerThemeUI} from "./theme.js";
 
 // The customer site is direct booking. Remove the legacy stylist's entire
 // section and its independent client script/styles before serving the page.
@@ -23,7 +24,7 @@ export function removeCustomerAssistant(page) {
     .replace(/<script id="santino-ai-js">[\s\S]*?<\/script>/g, "");
 }
 
-const customerPage=privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>"))))))));
+const customerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
 export default {fetch(req,env){
   // Prevent the old customer AI endpoint from creating new requests.
   if(new URL(req.url).pathname === "/api/ai")
