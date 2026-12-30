@@ -54,6 +54,6 @@ test('production Worker preserves all previous features and has bounded reconnec
  assert.equal(reduceClientLoad(html),html);
  const res=await worker.fetch(new Request('https://example.invalid/'),{});
  const page=await res.text();
- for(const marker of ['santinoAgendaInflight','Pago sin completar','DETALLES DE MI RESERVA','id="sg-dialog"','id="opiniones"'])assert.ok(page.includes(marker),marker);
+ for(const marker of ['santinoAgendaInflight','Pago sin completar','DETALLES DE MI RESERVA','id="opiniones"'])assert.ok(page.includes(marker),marker);
  for(const m of page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))if(m[1].trim()&&!m[0].startsWith('<script type="application/ld+json"'))new vm.Script(m[1]);
 });

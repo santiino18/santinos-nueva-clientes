@@ -34,10 +34,10 @@ test('Unknown markup fails open and second pass is safe',()=>{
  const changed=html.replace('id="opcion-mullet"','id="opcion-x"');
  assert.equal(prioritizeCatalog(changed),changed);
 });
-test('Actual Worker returns priorities alongside reviews and guide',async()=>{
+test('Actual Worker returns priorities alongside reviews without guide',async()=>{
  const r=await worker.fetch(new Request('https://client.example/'),{});
  assert.equal(r.status,200);
  const page=await r.text();
  assert.deepEqual(labels(page).map(m=>m[1]),CATALOG_ORDER);
- assert.match(page,/id="sg-dialog"/);assert.match(page,/id="opiniones"/);
+ assert.doesNotMatch(page,/id="sg-dialog"/);assert.match(page,/id="opiniones"/);
 });

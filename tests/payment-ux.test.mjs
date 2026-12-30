@@ -93,5 +93,5 @@ test('actual Worker serves fast style, mobile resume and read-only status logic 
  for(const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))if(m[1].trim()&&!m[0].startsWith('<script type="application/ld+json"'))new vm.Script(m[1]);
  const res=await worker.fetch(new Request('https://example.invalid/'),{});
  const page=await res.text();assert.equal(res.status,200);
- for(const marker of ['id="santino-fast-payment-style"','Pago sin completar','mpFastEnter .24s','DETALLES DE MI RESERVA','id="opiniones"','id="sg-dialog"','/api/mp/cancel','/api/mp/start'])assert.ok(page.includes(marker),marker);
+ for(const marker of ['id="santino-fast-payment-style"','Pago sin completar','mpFastEnter .24s','DETALLES DE MI RESERVA','id="opiniones"','/api/mp/cancel','/api/mp/start'])assert.ok(page.includes(marker),marker);
 });
