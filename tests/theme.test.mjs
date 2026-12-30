@@ -29,7 +29,7 @@ test('published customer page includes theme once, all customer controls and no 
 });
 test('auto follows system while explicit light and dark persist, without changing storage beyond preference',()=>{
  const h=harness({systemLight:true});
- assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.meta.content,'#f7f8f3');assert.equal(h.select.value,'auto');
+ assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.meta.content,'#f4f5f5');assert.equal(h.select.value,'auto');
  h.system(false);assert.equal(h.root['data-santino-theme'],'dark');
  h.change('light');h.system(false);assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.stored.get('santino-client-theme-v1'),'light');
  h.change('dark');h.system(true);assert.equal(h.root['data-santino-theme'],'dark');
