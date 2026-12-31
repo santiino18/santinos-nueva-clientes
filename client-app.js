@@ -67,10 +67,10 @@ const style = `<style id="santino-app-style">
 :root{--app-accent:#c8ff3d;--app-ink:#182013;--app-surface:#e5e8ea;--app-line:#b7bfc2;--app-nav-height:60px}
 html[data-santino-theme="dark"]{--app-surface:#211f19;--app-line:#55513e;--app-ink:#f6f3e9}
 .app-tools,.app-dialog,.app-progress,.app-connection,.app-update,.app-nav{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--app-ink)}
-.app-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px auto 18px;padding:12px 16px;border:1px solid var(--app-line);border-radius:18px;background:var(--app-surface)}
-.app-tools strong{margin-right:auto;font-size:15px}
+.app-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:20px auto 8px;padding:10px 0;border-top:1px solid var(--app-line);background:transparent;max-width:1100px;width:calc(100% - 32px)}
+.app-tools strong{margin-right:auto;font-size:14px;font-weight:600;opacity:.85}
 .app-tools button,.app-dialog button,.app-update button,.app-next{font:650 15px/1.3 system-ui,sans-serif;min-height:44px;border:1px solid var(--app-line);border-radius:12px;padding:9px 14px;color:var(--app-ink);background:var(--app-surface);cursor:pointer;touch-action:manipulation}
-.app-tools button:first-of-type,.app-next{background:var(--app-accent);color:#182013;border:1px solid #5d751c}
+.app-tools button{background:transparent;font-size:14px;padding:8px 12px;border-radius:10px}.app-next{background:var(--app-accent);color:#182013;border:1px solid #5d751c}
 :is(.app-tools,.app-dialog,.app-update,.app-nav,.app-progress) :focus-visible,.app-next:focus-visible{outline:3px solid #668b16;outline-offset:3px}
 .app-dialog{position:fixed;inset:0;margin:auto;max-width:min(420px,calc(100% - 28px));width:100%;max-height:85dvh;overflow:auto;border:1px solid var(--app-line);border-radius:22px;background:var(--app-surface);padding:22px;box-shadow:0 15px 50px #0004}
 .app-dialog::backdrop{background:#10150c88}.app-dialog h2{font:750 22px/1.2 system-ui,sans-serif;margin:0 0 12px}.app-dialog ol{padding-left:22px}.app-dialog li{margin:8px 0}.app-dialog button{width:100%}
@@ -96,7 +96,7 @@ body.is-keyboard-cramped.app-standalone .fixed-bottom-bar{bottom:0}
 .app-tools button:active,.app-nav a:active,.app-next:active{transform:scale(.97)}
 @media(pointer:coarse){.app-tools button,.app-next,.app-nav a{min-height:48px}}
 .app-tools [hidden],.app-dialog [hidden],.app-connection[hidden],.app-update[hidden],.app-nav[hidden]{display:none!important}
-@media(max-width:400px){.app-tools{padding:10px;gap:6px}.app-tools strong{width:100%}.app-tools button{flex:1;padding:8px}}
+@media(max-width:400px){.app-tools{gap:6px}.app-tools strong{flex-basis:100%}.app-tools button{padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){.app-progress-fill{transition:none!important}}
 </style>`;
 
@@ -112,9 +112,12 @@ function enhanceApp() {
   const tools = document.createElement("div");
   tools.className = "app-tools";
   tools.innerHTML = '<strong>Santino’s en tu celular</strong><button type="button" id="app-install">Instalar app</button><button type="button" id="app-share">Compartir</button>';
-  const hero = $("portada");
-  if (hero) hero.insertAdjacentElement("afterend",tools);
-  else body.prepend(tools);
+  // Keep optional install/share actions near the end, before location.
+  const locationSection = $("ubicacion");
+  const footer = document.querySelector("footer");
+  if (locationSection) locationSection.insertAdjacentElement("beforebegin",tools);
+  else if (footer) footer.insertAdjacentElement("beforebegin",tools);
+  else body.append(tools);
   const dialog = document.createElement("dialog");
   dialog.className = "app-dialog";
   dialog.setAttribute("aria-labelledby","app-dialog-title");
