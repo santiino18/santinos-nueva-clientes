@@ -10,7 +10,7 @@ html[data-santino-theme="light"]{
  color-scheme:light;
  --bg-outer:#cdd2d4;--bg-page:#d9dddf;--bg-card:#e5e8ea;--bg-field:#dfe3e5;--bg-field-hover:#d3d8da;--bg-active-card:#eaf5d1;
  --border-card:#c3cace;--border-field:#b7bfc2;--border-gold:#668b16;
- --gold-label:#466500;--gold-price:#365600;--gold-btn-top:#c8ff3d;--gold-btn-bottom:#b5e928;
+ --gold-label:#365600;--gold-price:#365600;--gold-btn-top:#c8ff3d;--gold-btn-bottom:#b5e928;
  --ink-white:#182013;--ink-body:#30382b;--ink-muted:#4e5947;--ink-dark:#141a09;
  --whatsapp-surface:#e7f5e9;--whatsapp-border:#acd1b0;
 }
@@ -34,7 +34,7 @@ html[data-santino-theme="light"] :is(.barber-card small,.mp-option small,.mp-inf
 html[data-santino-theme="light"] :is(.barber-card .barber-tag,#aviso-mechas){color:#466500}
 html[data-santino-theme="light"] .barber-card .barber-avatar{background:#eaf5d1;color:#365600;border-color:#9cb76f}
 html[data-santino-theme="light"] .barber-card[aria-pressed="true"] .barber-avatar{background:#c8ff3d;color:#182013}
-html[data-santino-theme="light"] .barber-card:disabled .barber-tag{color:#65705d}
+html[data-santino-theme="light"] .barber-card:disabled .barber-tag{color:#465143}
 html[data-santino-theme="light"] .whatsapp-line-box{background:#dfe3e5;border-color:#c3cace;color:#4e5947}
 html[data-santino-theme="light"] .whatsapp-bubble pre{color:#183c23}
 html[data-santino-theme="light"] .form-error{color:#8b241a;background:#fce7e3;border-color:#cf9a90}
@@ -98,6 +98,21 @@ html[data-santino-theme="light"] #opiniones .rv-stars{color:#939f89}
 .about-pillars b{letter-spacing:.06em}
 .about-card{box-shadow:0 6px 18px #18201312}
 @media(prefers-reduced-motion:reduce){#btn-ir-agenda{animation:none}}
+
+/* Solid, high-contrast prices and a clearly bounded booking action. */
+#btn-reservar.btn-reservar-fixed{border:2px solid #111;box-shadow:none;background:linear-gradient(#c8ff3d,#b5e928);color:#111}
+#btn-reservar.btn-reservar-fixed::after{display:none}
+#btn-reservar.btn-reservar-fixed:is(:hover,:active){filter:none}
+html[data-santino-theme="light"] :is(#barra-precio,.bar-service-price,.visual-service-price,.selected-price){
+ color:#203600;-webkit-text-fill-color:#203600;background:none;
+ font-family:var(--font-sans);font-weight:700;font-variant-numeric:tabular-nums;
+}
+html[data-santino-theme="light"] #barra-precio{font-size:1.15rem;line-height:1.3}
+html[data-santino-theme="light"] :is(.barber-card,.slot-btn,.day-pill,.dark-input,.date-input,.change-service){border-color:#687277}
+html[data-santino-theme="light"] :is(.barber-card[aria-pressed="true"],.slot-btn.is-active,.day-pill.is-active){border-color:#365600}
+html[data-santino-theme="light"] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #234b91;outline-offset:3px}
+html[data-santino-theme="light"] #btn-reservar:focus-visible{outline:2px solid #234b91;outline-offset:3px}
+html[data-santino-theme="dark"] #btn-reservar:focus-visible{outline:2px solid #c8ff3d;outline-offset:3px}
 </style>`;
 const themeScript=`<script id="santino-theme-js">
 (()=> {
