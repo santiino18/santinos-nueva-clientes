@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import {compactHeroUI} from "./hero-compact.js";
+const source='<html><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body><header class="hero" id="portada"><div class="hero-media"></div><div class="hero-content"><h1>Santino’s</h1></div></header></body></html>';
+const html=compactHeroUI(source);
+assert.match(html,/black-translucent/);
+assert.match(html,/env\(safe-area-inset-top/);
+assert.match(html,/clamp\(170px,31svh,260px\)/);
+assert.match(html,/src="\/assets\/logo.jpg"/);
+assert.match(html,/<h1>Santino’s<\/h1>/);
+assert.equal(compactHeroUI(html),html);
+assert.equal(compactHeroUI("<html></html>"),"<html></html>");
+console.log("PASS compact hero, safe area, branding and idempotence");
