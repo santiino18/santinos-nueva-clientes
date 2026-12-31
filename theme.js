@@ -155,21 +155,22 @@ const themeScript=`<script id="santino-theme-js">
 })();
 </script>`;
 const control=`<label class="hero-pill theme-control" for="santino-theme-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg><span>Tema</span><select id="santino-theme-select" aria-label="Tema de la página"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>`;
-// Put the actual booking path before the optional editorial section.
-// Move complete sections only, preserving their IDs, links and event handlers.
-export function bookingFirstUI(page){
+// Show the editorial introduction first, immediately after the hero.
+// Keep the device-local history and all booking controls intact below it.
+export function aboutFirstUI(page){
  if(typeof page!=="string")return page;
- const about=page.indexOf('<section id="nosotros"'), services=page.indexOf('<section id="servicios"'),
-   booking=page.indexOf('<section id="reservar"'), location=page.indexOf('<section id="ubicacion"');
- if(!(about>=0&&services>about&&booking>services&&location>booking))return page;
- const block=page.slice(about,services);
- if(!block.trimEnd().endsWith('</section>'))return page;
- return (page.slice(0,about)+page.slice(services,location)+block+page.slice(location))
-   .replace('<span>Agendar corte</span>','<span>Reservar turno</span>');
+ const history=page.indexOf('<section id="mp-history"'),
+   about=page.indexOf('<section id="nosotros"'),
+   services=page.indexOf('<section id="servicios"');
+ if(!(history>=0&&about>history&&services>about))return page;
+ const historyEnd=page.indexOf('</section>',history);
+ if(historyEnd<0||historyEnd+10>about)return page;
+ const end=historyEnd+10;
+ return page.slice(0,history)+page.slice(end,services)+page.slice(history,end)+page.slice(services);
 }
 export function customerThemeUI(page){
  if(typeof page!=="string"||page.includes('id="santino-theme-style"'))return page;
  const marker='<div class="hero-badges">';
  if(!page.includes(marker)||!page.includes('</head>')||page.indexOf(marker)!==page.lastIndexOf(marker))return page;
- return bookingFirstUI(page).replace(/<div class="hero-badges">[\s\S]*?<\/div>/,m=>m.slice(0,-6)+control+'</div>').replace('</head>',themeStyle+themeScript+'</head>');
+ return aboutFirstUI(page).replace(/<div class="hero-badges">[\s\S]*?<\/div>/,m=>m.slice(0,-6)+control+'</div>').replace('</head>',themeStyle+themeScript+'</head>');
 }
