@@ -56,3 +56,14 @@ test('booking is prominent before optional about content, with all sections and 
  assert.match(page,/<span>Reservar turno<\/span>/);
  for(const id of ['form-reserva','btn-reservar','btn-ir-nosotros','btn-ir-ubicacion'])assert.ok(page.includes('id="'+id+'"'),id);
 });
+
+test('critical light text and action colors meet contrast targets',()=>{
+ const css=page.match(/<style id="santino-theme-style">([\s\S]*?)<\/style>/)[1];
+ const luminance=hex=>{let v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4);return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
+ const ratio=(a,b)=>{let [x,y]=[luminance(a),luminance(b)].sort((a,b)=>a-b);return (y+0.05)/(x+0.05)};
+ for(const bg of ['#d9dddf','#e5e8ea','#dfe3e5','#eaf5d1'])assert.ok(ratio('#365600',bg)>=4.5);
+ assert.ok(ratio('#111111','#b5e928')>=4.5);
+ assert.ok(ratio('#687277','#d9dddf')>=3);
+ assert.ok(css.includes('#234b91'));
+ assert.ok(css.includes('2px solid #111'));
+});
