@@ -49,10 +49,11 @@ test('first visit defaults to light even when the device uses dark mode',()=>{
  h.change('auto');assert.equal(h.root['data-santino-theme'],'dark');
 });
 
-test('booking is prominent before optional about content, with all sections and links intact',()=>{
+test('about content is first, with booking sections and links intact',()=>{
  const service=page.indexOf('<section id="servicios"'), booking=page.indexOf('<section id="reservar"'),
  about=page.indexOf('<section id="nosotros"'), location=page.indexOf('<section id="ubicacion"');
- assert.ok(service>=0&&booking>service&&about>booking&&location>about);
+ const history=page.indexOf('<section id="mp-history"');
+ assert.ok(about>=0&&history>about&&service>history&&booking>service&&location>booking);
  assert.match(page,/<span>Reservar turno<\/span>/);
  for(const id of ['form-reserva','btn-reservar','btn-ir-nosotros','btn-ir-ubicacion'])assert.ok(page.includes('id="'+id+'"'),id);
 });
