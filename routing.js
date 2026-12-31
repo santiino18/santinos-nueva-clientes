@@ -1,3 +1,4 @@
+import {serveClientAppAsset} from "./client-app.js";
 import {serveAppAsset, appIconHead} from "./app-icons.js";
 import {serveAsset} from "./assets.js";
 // Each Worker chooses a constant role in its own entry point; incoming headers cannot change it.
@@ -14,7 +15,7 @@ const htmlHeaders={"Content-Type":"text/html; charset=utf-8","Cache-Control":"no
 export async function serve(req,env,site,html){
   const u=new URL(req.url);
   if(u.protocol!=="https:")return json({error:"Usá HTTPS."},403);
-  const asset=serveAppAsset(u.pathname,req.method) || serveAsset(u.pathname,req.method);
+  const asset=(site==="client" && serveClientAppAsset(u.pathname,req.method)) || serveAppAsset(u.pathname,req.method) || serveAsset(u.pathname,req.method);
   if(asset)return asset;
   if(u.pathname.startsWith("/api/")){
     if(!allowedRoute(site,u.pathname,req.method))return json({error:"Esta función no pertenece a este sitio."},404);

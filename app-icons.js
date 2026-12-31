@@ -1,3 +1,4 @@
+import {appShortcuts} from "./client-app.js";
 // Generated from the official logo in assets.js by scripts/build-app-icons.py.
 const icons = {
   "favicon-32.png": "iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAADdklEQVR42u1WTWhUVxg9373vvXmZSXRi/nRRm2oTE/ypqQFtFQuh2EWgGyHdtBtBEMEfUERwoUuxQrEbBUtBV1UQF6GFKkXRRWOhWhoFpU1a2kQlM5o4P2/ezHv3fi7uZCY/k8y4cJdv+d6757vnO+ee+6itpQlvswTeci01qFrWIu+kRSrk7t7I3lNNToRYM2j6HYMZAIhAggAoxVLSlW+n7g5ma2pg0Ds3R45faG1skbVs9u5g9t5NryYGBr3jg8jJS20NcaEVSABcGVdrlhYND/nnjiQLea7eQEiokNducE5cbDXowhCgCujMkBaNjwbfHE4W8kwCrBcVmQS0wpr1zslLbSvaZBndwOkiqBGAGUSYGA/P7E8kn4VCzkWfy8DMYe0G58R3rfFmyRpCwvS48UP6p8tpyyEwVMjMEALMIEEvnoWTCWV2VsVFQpAK+dOB+uZVlgpZWuWhZFN69FFhIXnnT6YsZ30sOrMBa/T2RTs2RpghBBUXM7q2uDv6Y6va7frlwkuzl9ElO5hVb3AOwsJcJxABwOpOe3WnDcD3+Om/wb2fvR8vp1MvVcka1UdkqiEuSAAaWoEIoCL9ktrZlP7rj/yfv/q5jH6v27FdGn1YCAOuzkBrBjB0w3u3y2nvskuIJAFgKqnu387dup59/LvvRsWHn9R9eTTevcUVEmMjwe3rmWvnU1oxz25EFe8DIdHe5WzdFd32WXRFq3zyIP/L1cz9OznHpZ6ddX276zd97Fo2lbxLAvkc79n2f3pqrhoVGsy0hLRoWaOYTKj3NzpfHWvs2VlXpqumnQ2A8XJCHdg1nnmlq2tgdiQEEUEpnkwoyybf4wd3crksr+uJNK2UMyVhBomiEWpNU9ZQujzLMOCxkWBsJMDFlO1Qb1/dobPN0QZhTrL53o4QiRoaEIEZbkxs+sid8RREEAQGcln2PfY9jjaUZsXSoqf/BH6WzfKFo4JAAqxw6Oum7f2xqvlMBNaQFj3/Lzx3JBkUeH7ozo4KSSrkgQPLt/fHVMjmJM9DBbiorVErPanP7J8YGwkqBsassamQ1291vzgYVyHTQqpN56i5JHyPT++b+Hu4IK3KgTGLwTsd9vHzLbZDtdxfJFHI89mDieEh31xQ1V30+Z5lvsfpqcCkcWUCZQY8+H36t5veIugLnuSl/6KlBm9SrwGliZgv2N/UyAAAAABJRU5ErkJggg==",
@@ -17,7 +18,7 @@ export function serveAppAsset(path, method) {
     const body = JSON.stringify({
       id:"/", name:"Santino’s Barbería", short_name:"Santino’s",
       start_url:"/", scope:"/", display:"standalone",
-      background_color:"#e9ebec", theme_color:"#171513",
+      background_color:"#e9ebec", theme_color:"#171513", lang:"es-AR", shortcuts:appShortcuts,
       icons:[
         {src:"/app-icons/icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},
         {src:"/app-icons/icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},
