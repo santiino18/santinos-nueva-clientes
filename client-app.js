@@ -51,7 +51,10 @@ export function serveClientAppAsset(path, method) {
   if (!["/app-sw.js", OFFLINE].includes(path)) return null;
   if (!["GET","HEAD"].includes(method)) return new Response(null,{status:405,headers:{Allow:"GET, HEAD"}});
   const sw = path === "/app-sw.js";
-  const body = sw ? `(${serviceWorker.toString()})(${JSON.stringify(VERSION)},${JSON.stringify(STATIC)});` : offlinePage;
+  // Workers' bundler may add __name calls inside functions serialized with
+  // toString(). Supply that helper in the *receiving* script as well.
+  const body = sw ? `const __name = fn => fn;
+(${serviceWorker.toString()})(${JSON.stringify(VERSION)},${JSON.stringify(STATIC)});` : offlinePage;
   return new Response(method === "HEAD" ? null : body, {headers:{
     "Content-Type":sw?"application/javascript; charset=utf-8":"text/html; charset=utf-8",
     "Cache-Control":sw?"no-cache":"public, max-age=3600",
@@ -266,7 +269,7 @@ function enhanceApp() {
 }
 
 export function clientAppUI(html) {
-  const script = `<script id="santino-app-script">(${enhanceApp.toString()})();</script>`;
+  const script = `<script id="santino-app-script">(() => {const __name = fn => fn; (${enhanceApp.toString()})();})();</script>`;
   const meta = '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Santino’s">';
   return html.replace(/<\/head>/i,style+meta+"</head>").replace(/<\/body>/i,script+"</body>");
 }
