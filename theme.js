@@ -122,6 +122,24 @@ html[data-santino-theme="dark"] #btn-reservar:focus-visible{outline:2px solid #c
 html[data-santino-theme="light"] .hero-media::after {
   background:linear-gradient(180deg,transparent 0%,rgba(200,255,61,.12) 43%,rgba(180,207,112,.40) 68%,#d9dddf 100%) !important;
 }
+/* Selection must remain legible over arbitrary service photos and in both themes.
+   Do not use the light theme's dark-green label token as the badge fill. */
+html[data-santino-theme] .service-choice:checked + .visual-service-card .visual-service-photo::after,html[data-santino-theme] .visual-service-card.is-selected .visual-service-photo::after{
+ content:"✓"!important;display:grid!important;place-items:center!important;
+ width:29px!important;height:29px!important;right:5px!important;bottom:5px!important;
+ background:#c8ff3d!important;color:#101508!important;-webkit-text-fill-color:#101508!important;
+ border:2px solid #18210d!important;box-shadow:0 0 0 2px #fff,0 2px 7px #0008!important;
+ font:800 19px/1 system-ui,sans-serif!important;opacity:1!important;
+ animation:santinoSelectionPop .18s ease-out!important;
+}
+html[data-santino-theme] .selection-check{background:#c8ff3d!important;color:#101508!important;-webkit-text-fill-color:#101508!important;border:2px solid #18210d;box-shadow:0 0 0 1px #fff;font:800 19px/1 system-ui,sans-serif}
+html[data-santino-theme="light"] :is(.service-choice:checked + .visual-service-card,.visual-service-card.is-selected,.barber-card[aria-pressed="true"],.mp-option:has(input:checked),.selected-service){border-color:#365600!important}
+html[data-santino-theme] :is(.day-pill.is-active,.slot-btn.is-active){background:#c8ff3d!important;color:#101508!important;-webkit-text-fill-color:#101508!important;border:2px solid #365600!important}
+html[data-santino-theme="dark"] :is(.service-choice:checked + .visual-service-card,.visual-service-card.is-selected,.barber-card[aria-pressed="true"],.mp-option:has(input:checked)){border-color:#c8ff3d!important}
+@keyframes santinoSelectionPop{from{transform:scale(.9)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){html[data-santino-theme] .service-choice:checked + .visual-service-card .visual-service-photo::after,html[data-santino-theme] .visual-service-card.is-selected .visual-service-photo::after{animation:none!important}}
+html[data-santino-theme="light"] :is(button,a,input,select,textarea):focus-visible{outline:3px solid #234b91!important;outline-offset:3px}
+html[data-santino-theme="dark"] :is(button,a,input,select,textarea):focus-visible{outline:3px solid #a8caff!important;outline-offset:3px}
 </style>`;
 const themeScript=`<script id="santino-theme-js">
 (()=> {
