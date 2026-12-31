@@ -85,24 +85,49 @@ html[data-santino-theme="light"] #opiniones :is(.rv-primary,.rv-rating:has(input
 html[data-santino-theme="light"] #opiniones .rv-empty{background:linear-gradient(130deg,#eaf5d1,#eff1f1)}
 html[data-santino-theme="light"] #opiniones .rv-bar{background:#d7dcdd}
 html[data-santino-theme="light"] #opiniones .rv-stars{color:#939f89}
+
+/* Booking first: keep the editorial type and brand accents, quiet the chrome. */
+#btn-ir-agenda{background:#c8ff3d;color:#182013;border-color:#a4c82e;font-weight:700}
+#btn-ir-agenda svg{color:#365600}
+#btn-ir-agenda:focus-visible{outline:2px solid #668b16;outline-offset:3px}
+#servicios .section-desc,#reservar .section-desc{max-width:48ch}
+#servicios .visual-services{box-shadow:none}
+#reservar .booking-step{margin-bottom:18px}
+.about-pillars{display:flex;flex-wrap:wrap;gap:8px 16px;padding-top:12px}
+.about-pillars li{padding:0;border:0;display:flex;flex-direction:row;align-items:baseline;gap:5px}
+.about-pillars b{letter-spacing:.06em}
+.about-card{box-shadow:0 6px 18px #18201312}
+@media(prefers-reduced-motion:reduce){#btn-ir-agenda{animation:none}}
 </style>`;
 const themeScript=`<script id="santino-theme-js">
 (()=> {
- const key="santino-client-theme-v1",valid=v=>["auto","light","dark"].includes(v);
- let choice="auto";try{const v=localStorage.getItem(key);if(valid(v))choice=v}catch{}
+ const key="santino-client-theme-v2",valid=v=>["auto","light","dark"].includes(v);
+ let choice="light";try{const v=localStorage.getItem(key);if(valid(v))choice=v}catch{}
  const system=window.matchMedia("(prefers-color-scheme: light)");
  function apply(){const light=choice==="light"||(choice==="auto"&&system.matches);document.documentElement.setAttribute("data-santino-theme",light?"light":"dark");const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.setAttribute("content",light?"#f4f5f5":"#100c09");const select=document.getElementById("santino-theme-select");if(select)select.value=choice}
  apply();
  const changed=()=>{if(choice==="auto")apply()};
  if(system.addEventListener)system.addEventListener("change",changed);else system.addListener?.(changed);
- document.addEventListener("DOMContentLoaded",()=>{const select=document.getElementById("santino-theme-select");if(!select)return;select.value=choice;select.addEventListener("change",()=>{choice=valid(select.value)?select.value:"auto";try{localStorage.setItem(key,choice)}catch{}apply()})},{once:true});
- window.addEventListener("storage",e=>{if(e.key===key||e.key===null){choice=valid(e.newValue)?e.newValue:"auto";apply()}});
+ document.addEventListener("DOMContentLoaded",()=>{const select=document.getElementById("santino-theme-select");if(!select)return;select.value=choice;select.addEventListener("change",()=>{choice=valid(select.value)?select.value:"light";try{localStorage.setItem(key,choice)}catch{}apply()})},{once:true});
+ window.addEventListener("storage",e=>{if(e.key===key||e.key===null){choice=valid(e.newValue)?e.newValue:"light";apply()}});
 })();
 </script>`;
 const control=`<label class="hero-pill theme-control" for="santino-theme-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg><span>Tema</span><select id="santino-theme-select" aria-label="Tema de la página"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>`;
+// Put the actual booking path before the optional editorial section.
+// Move complete sections only, preserving their IDs, links and event handlers.
+export function bookingFirstUI(page){
+ if(typeof page!=="string")return page;
+ const about=page.indexOf('<section id="nosotros"'), services=page.indexOf('<section id="servicios"'),
+   booking=page.indexOf('<section id="reservar"'), location=page.indexOf('<section id="ubicacion"');
+ if(!(about>=0&&services>about&&booking>services&&location>booking))return page;
+ const block=page.slice(about,services);
+ if(!block.trimEnd().endsWith('</section>'))return page;
+ return (page.slice(0,about)+page.slice(services,location)+block+page.slice(location))
+   .replace('<span>Agendar corte</span>','<span>Reservar turno</span>');
+}
 export function customerThemeUI(page){
  if(typeof page!=="string"||page.includes('id="santino-theme-style"'))return page;
  const marker='<div class="hero-badges">';
  if(!page.includes(marker)||!page.includes('</head>')||page.indexOf(marker)!==page.lastIndexOf(marker))return page;
- return page.replace(/<div class="hero-badges">[\s\S]*?<\/div>/,m=>m.slice(0,-6)+control+'</div>').replace('</head>',themeStyle+themeScript+'</head>');
+ return bookingFirstUI(page).replace(/<div class="hero-badges">[\s\S]*?<\/div>/,m=>m.slice(0,-6)+control+'</div>').replace('</head>',themeStyle+themeScript+'</head>');
 }
