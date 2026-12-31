@@ -21,8 +21,8 @@ function harness({systemLight=false,saved='auto',blocked=false}={}){
  return {root,meta,select,stored,change:v=>{select.value=v;selectListeners.change()},system:v=>{media.matches=v;mediaListeners.change()},storage:v=>winListeners.storage({key:'santino-client-theme-v2',newValue:v})};
 }
 test('published customer page includes theme once, all customer controls and no AI/tutorial',()=>{
- for(const id of ['santino-theme-style','santino-theme-js','santino-theme-select','mp-history-empty','form-reserva','btn-reservar','opiniones','mp-result'])assert.equal(page.split('id="'+id+'"').length,2,id);
- for(const id of ['santino-ai','sg-dialog'])assert.ok(!page.includes('id="'+id+'"'));
+ for(const id of ['santino-theme-style','santino-theme-js','mp-history-empty','form-reserva','btn-reservar','opiniones','mp-result'])assert.equal(page.split('id="'+id+'"').length,2,id);
+ for(const id of ['santino-ai','sg-dialog','santino-theme-select','btn-ir-nosotros'])assert.ok(!page.includes('id="'+id+'"'));
  assert.equal(customerThemeUI(page),page);
  assert.equal(customerThemeUI('<html/>'),'<html/>');
  assert.doesNotMatch(script,/\bfetch\s*\(|\/api\/|clear\(|removeItem\(/);
@@ -55,7 +55,7 @@ test('about content is first, with booking sections and links intact',()=>{
  const history=page.indexOf('<section id="mp-history"');
  assert.ok(about>=0&&history>about&&service>history&&booking>service&&location>booking);
  assert.match(page,/<span>Reservar turno<\/span>/);
- for(const id of ['form-reserva','btn-reservar','btn-ir-nosotros','btn-ir-ubicacion'])assert.ok(page.includes('id="'+id+'"'),id);
+ for(const id of ['form-reserva','btn-reservar','btn-ir-agenda','btn-ir-ubicacion'])assert.ok(page.includes('id="'+id+'"'),id);
 });
 
 test('critical light text and action colors meet contrast targets',()=>{

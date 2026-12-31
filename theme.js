@@ -1,6 +1,9 @@
 // Client-only appearance preference. No appointment data, network requests,
 // third-party scripts, or booking/payment behavior are changed.
 const themeStyle = `<style id="santino-theme-style">
+.hero .hero-badges{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.hero .hero-badges .hero-pill{white-space:nowrap;min-width:0}
+@media(max-width:380px){.hero .hero-badges{gap:6px}.hero .hero-badges .hero-pill{padding:8px 9px;font-size:clamp(12px,3.5vw,14px);gap:5px}.hero .hero-badges .hero-pill svg{flex-shrink:0}}
 .theme-control.hero-pill{gap:7px;cursor:default;padding:6px 10px 6px 13px;white-space:nowrap}
 .theme-control svg{width:17px;height:17px}
 #santino-theme-select{color:inherit;background:transparent;border:0;font:600 .94rem/1.35 var(--font-sans);min-height:36px;max-width:100%;cursor:pointer}
@@ -154,7 +157,6 @@ const themeScript=`<script id="santino-theme-js">
  window.addEventListener("storage",e=>{if(e.key===key||e.key===null){choice=valid(e.newValue)?e.newValue:"light";apply()}});
 })();
 </script>`;
-const control=`<label class="hero-pill theme-control" for="santino-theme-select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5"/></svg><span>Tema</span><select id="santino-theme-select" aria-label="Tema de la página"><option value="auto">Automático</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>`;
 // Show the editorial introduction first, immediately after the hero.
 // Keep the device-local history and all booking controls intact below it.
 export function aboutFirstUI(page){
@@ -172,5 +174,7 @@ export function customerThemeUI(page){
  if(typeof page!=="string"||page.includes('id="santino-theme-style"'))return page;
  const marker='<div class="hero-badges">';
  if(!page.includes(marker)||!page.includes('</head>')||page.indexOf(marker)!==page.lastIndexOf(marker))return page;
- return aboutFirstUI(page).replace(/<div class="hero-badges">[\s\S]*?<\/div>/,m=>m.slice(0,-6)+control+'</div>').replace('</head>',themeStyle+themeScript+'</head>');
+ return aboutFirstUI(page).replace(/<div class="hero-badges">[\s\S]*?<\/div>/,m=>
+   m.replace(/<a\b[^>]*\bid="btn-ir-nosotros"[^>]*>[\s\S]*?<\/a>/g,'')
+ ).replace('</head>',themeStyle+themeScript+'</head>');
 }
