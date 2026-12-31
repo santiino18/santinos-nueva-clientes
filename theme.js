@@ -113,6 +113,15 @@ html[data-santino-theme="light"] :is(.barber-card[aria-pressed="true"],.slot-btn
 html[data-santino-theme="light"] :is(button,a,input,select,textarea):focus-visible{outline:2px solid #234b91;outline-offset:3px}
 html[data-santino-theme="light"] #btn-reservar:focus-visible{outline:2px solid #234b91;outline-offset:3px}
 html[data-santino-theme="dark"] #btn-reservar:focus-visible{outline:2px solid #c8ff3d;outline-offset:3px}
+
+/* Photo-to-page transition: Santino's lime tint, neutral endpoints for legibility. */
+.hero-media::after {
+  background:linear-gradient(180deg,rgba(16,12,9,.12) 0%,rgba(25,32,12,.35) 38%,rgba(81,105,24,.48) 66%,#15180d 100%) !important;
+  pointer-events:none;
+}
+html[data-santino-theme="light"] .hero-media::after {
+  background:linear-gradient(180deg,transparent 0%,rgba(200,255,61,.12) 43%,rgba(180,207,112,.40) 68%,#d9dddf 100%) !important;
+}
 </style>`;
 const themeScript=`<script id="santino-theme-js">
 (()=> {
