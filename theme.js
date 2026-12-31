@@ -85,6 +85,7 @@ html[data-santino-theme="light"] #opiniones{--rv-lime:#466500;--rv-white:#182013
 html[data-santino-theme="light"] #opiniones .rv-frame{background:radial-gradient(ellipse at 0 0,#eef9d6,transparent 42%),#e5e8ea}
 html[data-santino-theme="light"] #opiniones :is(.rv-card,.rv-button,.rv-notice,.rv-form input:not([type=radio]),textarea,.rv-rating){background:#dfe3e5;color:#182013;border-color:#b7bfc2}
 html[data-santino-theme="light"] #opiniones :is(.rv-primary,.rv-rating:has(input:checked)){background:#c8ff3d;color:#141a09;border-color:#8eba23}
+html[data-santino-theme="light"] #opiniones #rv-code{background:#dfe3e5;color:#182013;border-color:#b7bfc2}
 html[data-santino-theme="light"] #opiniones .rv-empty{background:linear-gradient(130deg,#eaf5d1,#dfe3e5)}
 html[data-santino-theme="light"] #opiniones .rv-bar{background:#c3cace}
 html[data-santino-theme="light"] #opiniones .rv-stars{color:#939f89}

@@ -30,8 +30,8 @@
 #opiniones details{border-top:1px solid var(--rv-line);padding-top:12px}
 #opiniones summary{color:var(--rv-lime);min-height:44px;cursor:pointer;font-weight:700;display:flex;align-items:center}
 #opiniones .rv-form{display:grid;gap:13px;margin-top:8px}
-#opiniones .rv-form input:not([type=radio]),#opiniones textarea{width:100%;font:inherit;color:var(--rv-white);background:#121510;border:1px solid #5b6a4b;border-radius:9px;padding:12px;min-height:44px}
-#opiniones .rv-form label:not(.rv-rating){display:grid;gap:5px;font-size:.9rem;color:var(--rv-white)}
+#opiniones #rv-code,#opiniones .rv-form input:not([type=radio]),#opiniones textarea{width:100%;font:inherit;color:var(--rv-white);background:#121510;border:1px solid #5b6a4b;border-radius:9px;padding:12px;min-height:44px}
+#opiniones #rv-code-label,#opiniones .rv-form label:not(.rv-rating){display:grid;gap:5px;font-size:.9rem;color:var(--rv-white)}
 #opiniones .rv-form textarea{resize:vertical;min-height:95px}
 #opiniones fieldset{border:0;padding:0;margin:0;min-width:0}#opiniones legend{font-weight:700;color:var(--rv-white);margin-bottom:9px}
 #opiniones .rv-rating-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -64,10 +64,19 @@
     <button type="button" id="rv-retry" class="rv-button" hidden>Reintentar</button>
     <details id="rv-details">
       <summary>Dejá tu opinión</summary>
-      <p class="rv-small">Después de tu visita, pedinos tu enlace de opinión. Es personal, vence a los 14 días y se usa una sola vez. No compartas teléfonos, correos, nombres completos ni otros datos privados.</p>
-      <div class="rv-actions"><a class="rv-button" href="https://wa.me/5493416806705?text=Hola%2C%20ya%20me%20atend%C3%AD%20en%20Santino%27s%20y%20quiero%20dejar%20mi%20opini%C3%B3n.%20%C2%BFMe%20pasan%20el%20enlace%3F" target="_blank" rel="noopener noreferrer">Solicitar enlace por WhatsApp</a></div>
-      <form id="rv-form" class="rv-form">
+      <p class="rv-small">Para publicar, usá el enlace personal de tu visita. Dura 14 días y se usa una sola vez.</p>
+      <div id="rv-access">
+        <p class="rv-small">¿Ya recibiste el enlace? Abrilo directamente desde WhatsApp o pegalo acá.</p>
         <label id="rv-code-label"><span>Enlace o código de opinión</span><input id="rv-code" autocomplete="off" spellcheck="false" maxlength="220" placeholder="Pegá el enlace recibido"></label>
+        <div class="rv-actions">
+          <button type="button" id="rv-continue" class="rv-button rv-primary">Continuar</button>
+          <a class="rv-button" href="https://wa.me/5493416806705?text=Hola%2C%20ya%20me%20atend%C3%AD%20en%20Santino%27s%20y%20quiero%20dejar%20mi%20opini%C3%B3n.%20%C2%BFMe%20pasan%20el%20enlace%3F" target="_blank" rel="noopener noreferrer">Pedir enlace por WhatsApp</a>
+        </div>
+        <p id="rv-access-status" role="status" aria-live="polite" class="rv-notice" hidden></p>
+      </div>
+      <form id="rv-form" class="rv-form" hidden>
+        <p class="rv-small">Enlace cargado. Elegí tu puntuación y contanos tu experiencia. No incluyas datos personales.</p>
+        <button type="button" id="rv-change-link" class="rv-button">Usar otro enlace</button>
         <fieldset><legend>¿Cómo fue tu experiencia? (1 a 5)</legend>
           <div class="rv-rating-grid" id="rv-ratings"></div>
           <span id="rv-choice-stars" class="rv-stars" aria-hidden="true">★★★★★</span><span id="rv-choice-label" class="rv-small" aria-live="polite"></span>
@@ -75,8 +84,8 @@
         <label><span>Nombre o alias (opcional; vacío = anónimo)</span><input id="rv-name" autocomplete="off" maxlength="32" placeholder="Tu nombre o apodo"></label>
         <label><span>Tu comentario (2–600 caracteres)</span><textarea id="rv-comment" required minlength="2" maxlength="600" placeholder="Contanos cómo salió tu corte…"></textarea></label>
         <button type="submit" id="rv-send" class="rv-button rv-primary">Publicar opinión</button>
-        <p id="rv-form-status" role="status" aria-live="polite" class="rv-notice" hidden></p>
       </form>
+      <p id="rv-form-status" role="status" aria-live="polite" class="rv-notice" hidden></p>
     </details>
   </div>
 </section>
@@ -95,7 +104,21 @@ function parseCode(input){
   try{const u=new URL(t);if(u.origin===location.origin&&u.hash.startsWith("#opinar=")&&tokenOK(u.hash.slice(8)))return u.hash.slice(8)}catch{}
   return "";
 }
-if(tokenOK(hashToken)){document.documentElement.dataset.santinoReviewInvite="1";invitation=hashToken;el("rv-code-label").hidden=true;el("rv-details").open=true;
+function activate(code){
+  invitation=code;el("rv-access").hidden=true;el("rv-form").hidden=false;formStatus.hidden=true;
+  el("rv-details").open=true;el("rv-access-status").hidden=true;
+}
+function accessError(message){const n=el("rv-access-status");n.textContent=message;n.hidden=false}
+el("rv-continue").addEventListener("click",()=>{
+  const code=parseCode(el("rv-code").value);
+  if(!code){accessError("Pegá el enlace personal completo o su código de 64 caracteres.");el("rv-code").focus();return}
+  activate(code);el("rv-ratings").querySelector("input")?.focus();
+});
+el("rv-change-link").addEventListener("click",()=>{
+  invitation="";formStatus.hidden=true;el("rv-form").hidden=true;el("rv-access").hidden=false;
+  el("rv-code").value="";el("rv-code").focus();
+});
+if(tokenOK(hashToken)){document.documentElement.dataset.santinoReviewInvite="1";activate(hashToken);
   try{history.replaceState(history.state,"",location.pathname+location.search)}catch{}
   window.addEventListener("load",()=>root.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}),{once:true});
 }
@@ -149,17 +172,22 @@ for(let i=2;i<=10;i++){
 }
 el("rv-form").addEventListener("submit",async e=>{
   e.preventDefault();if(sendBusy)return;
-  const code=invitation||parseCode(el("rv-code").value);
-  if(!code){feedback("Pegá el enlace o código de opinión que recibiste.");return}
+  const code=invitation;
+  if(!code){el("rv-form").hidden=true;el("rv-access").hidden=false;accessError("Abrí o pegá tu enlace personal para continuar.");return}
   const rating=Number(root.querySelector('input[name="rv-rating"]:checked')?.value);
   if(!rating){feedback("Elegí una puntuación.");return}
   sendBusy=true;el("rv-send").disabled=true;feedback("Publicando tu opinión…");
   try{
     await call("/api/reviews/submit",{token:code,rating,name:el("rv-name").value,comment:el("rv-comment").value});
     feedback("¡Gracias por tu opinión! Tu experiencia ya forma parte de Santino’s.",true);
-    invitation="";el("rv-form").reset();el("rv-code-label").hidden=false;stars(el("rv-choice-stars"),0);el("rv-choice-label").textContent="";
+    invitation="";el("rv-form").reset();el("rv-form").hidden=true;el("rv-access").hidden=false;el("rv-code").value="";stars(el("rv-choice-stars"),0);el("rv-choice-label").textContent="";
     await load(1);
-  }catch(e){feedback(e.message||"No pudimos publicar tu opinión.")}
+  }catch(e){
+    feedback(e.message||"No pudimos publicar tu opinión.");
+    if(/enlace inválido|vencido|ya utilizado/i.test(e.message||"")){
+      feedback("Este enlace ya no sirve. Pedí uno nuevo por WhatsApp; conservamos tu comentario.");
+    }
+  }
   finally{sendBusy=false;el("rv-send").disabled=false}
 });
 el("rv-retry").addEventListener("click",()=>load(page));el("rv-prev").addEventListener("click",()=>load(page-1));el("rv-next").addEventListener("click",()=>load(page+1));
