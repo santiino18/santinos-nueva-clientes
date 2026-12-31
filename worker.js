@@ -28,10 +28,18 @@ export function removeCustomerAssistant(page) {
 }
 
 const baseCustomerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
-const customerPage=compactHeroUI(clientAppUI(cashSwitchUI(baseCustomerPage)));
+// Defer the small hero enhancement until the first page request. Avoid
+// another full-document transformation during Workers startup validation.
+const customerPage=clientAppUI(cashSwitchUI(baseCustomerPage));
+let compactCustomerPage;
 export default {fetch(req,env){
   // Prevent the old customer AI endpoint from creating new requests.
   if(new URL(req.url).pathname === "/api/ai")
     return Response.json({error:"Esta función no está disponible."},{status:404,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+  const path=new URL(req.url).pathname;
+  if((req.method==="GET"||req.method==="HEAD")&&(path==="/"||path==="/clientes")){
+    compactCustomerPage ||= compactHeroUI(customerPage);
+    return serve(req,env,"client",compactCustomerPage);
+  }
   return serve(req,env,"client",customerPage);
 }};

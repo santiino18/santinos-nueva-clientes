@@ -54,10 +54,11 @@ const css = `<style id="santino-compact-hero">
 </style>`;
 
 export function compactHeroUI(html) {
-  if(typeof html!=="string" || html.includes('id="santino-compact-hero"'))return html;
-  const header='<header class="hero" id="portada">';
-  if(!html.includes(header))return html;
+  if(typeof html!=="string")return html;
+  const headEnd=html.indexOf("</head>"),header='<header class="hero" id="portada">';
+  if(headEnd<0||html.indexOf('id="santino-compact-hero"')!==-1)return html;
+  const headerAt=html.indexOf(header);if(headerAt<0)return html;
   const mark='<span class="santino-hero-mark" aria-hidden="true"><img src="/assets/logo.jpg" alt="" width="46" height="46"></span>';
   const meta='<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">';
-  return html.replace(header,header+mark).replace(/<\/head>/i,css+meta+"</head>");
+  return html.slice(0,headEnd)+css+meta+html.slice(headEnd,headerAt+header.length)+mark+html.slice(headerAt+header.length);
 }
