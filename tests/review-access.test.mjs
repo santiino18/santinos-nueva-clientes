@@ -34,3 +34,9 @@ test('invalid input stays at the access step; full link opens the form',()=>{
  assert.equal(h.el('rv-form').hidden,false);
  h.click('rv-change-link');assert.equal(h.el('rv-form').hidden,true);
 });
+test('rating card stays visible with no invented score or reviews',()=>{
+ assert.match(script,/el\("rv-summary"\)\.hidden=false/);
+ assert.match(script,/hasOpinions&&v\.average!==null\?format\(v\.average\):"—"/);
+ assert.match(script,/stars\(el\("rv-avg-stars"\),hasOpinions\?v\.average\|\|0:0\)/);
+ assert.match(script,/setDistribution\(v\)/);
+});
