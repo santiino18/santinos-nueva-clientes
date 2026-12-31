@@ -151,15 +151,15 @@ async function load(n=1){
   el("rv-prev").disabled=el("rv-next").disabled=true;
   try{
     const v=await call("/api/reviews?page="+n);page=v.page;el("rv-cards").replaceChildren();
-    // No rating or empty histogram is presented until an authentic opinion exists.
-    // Anonymity changes only the public name, never the verification status.
+    // Keep the visual rating card even when there are no reviews; never invent a score.
     const hasOpinions=Number(v.count)>0;
-    el("rv-summary").hidden=!hasOpinions;
-    if(hasOpinions){el("rv-score").textContent=v.average===null?"—":format(v.average);
-      stars(el("rv-avg-stars"),v.average||0);el("rv-count").textContent=v.count===1?"1 opinión verificada":v.count+" opiniones verificadas";setDistribution(v);
-    }else{el("rv-dist").replaceChildren()}
+    el("rv-summary").hidden=false;
+    el("rv-score").textContent=hasOpinions&&v.average!==null?format(v.average):"—";
+    stars(el("rv-avg-stars"),hasOpinions?v.average||0:0);
+    el("rv-count").textContent=v.count===1?"1 opinión verificada":v.count+" opiniones verificadas";
+    setDistribution(v);
     for(const r of v.items)el("rv-cards").append(draw(r));
-    msg(hasOpinions?(v.items.length?"":"No hay opiniones en esta página."):"Todavía no hay opiniones publicadas. Si ya nos visitaste, podés contar tu experiencia, incluso de forma anónima.",!hasOpinions);
+    msg(hasOpinions?(v.items.length?"":"No hay opiniones en esta página."):"Todavía no hay opiniones publicadas. Si ya nos visitaste, podés compartir tu experiencia con tu enlace personal.",!hasOpinions);
     el("rv-page").hidden=page===1&&!v.hasMore;el("rv-prev").disabled=page<=1;el("rv-next").disabled=!v.hasMore;
   }catch(e){msg("No pudimos cargar las opiniones. Podés reservar con normalidad.");el("rv-retry").hidden=false}
   finally{loadBusy=false}
