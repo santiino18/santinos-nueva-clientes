@@ -28,8 +28,20 @@
         "name": "REVIEWS",
         "class_name": "SantinoReviews",
         "script_name": "santinos-nueva"
+      },
+      {
+        "name": "CUSTOMERS",
+        "class_name": "CustomerProfiles"
       }
     ]
   },
-  "previews": {}
+  "previews": {},
+  "migrations": [
+    {
+      "tag": "customer-profiles-v1",
+      "new_sqlite_classes": [
+        "CustomerProfiles"
+      ]
+    }
+  ]
 }
