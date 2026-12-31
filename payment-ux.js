@@ -2,7 +2,7 @@
 // rejection, cancellation or release of a slot from browser navigation/timeout.
 export function fastPaymentUX(html) {
   if (typeof html !== 'string' || html.includes('id="santino-fast-payment-style"')) return html;
-  let out=html;
+  let out=html.replace("Tenés 20 minutos para completar el pago en Mercado Pago.","Tenés 8 minutos para completar el pago en Mercado Pago.");
   const replace=(before,after)=>{
     if(out.indexOf(before)<0||out.indexOf(before)!==out.lastIndexOf(before)) throw Error('Payment UX marker mismatch');
     out=out.replace(before,()=>after);

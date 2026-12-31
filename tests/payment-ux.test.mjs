@@ -95,3 +95,9 @@ test('actual Worker serves fast style, mobile resume and read-only status logic 
  const page=await res.text();assert.equal(res.status,200);
  for(const marker of ['id="santino-fast-payment-style"','Pago sin completar','mpFastEnter .24s','DETALLES DE MI RESERVA','id="opiniones"','/api/mp/cancel','/api/mp/start'])assert.ok(page.includes(marker),marker);
 });
+
+test('checkout instructions show eight minutes, not twenty',()=>{
+ const page=fastPaymentUX(html);
+ assert(page.includes("Tenés 8 minutos para completar el pago en Mercado Pago."));
+ assert(!page.includes("Tenés 20 minutos para completar el pago en Mercado Pago."));
+});
