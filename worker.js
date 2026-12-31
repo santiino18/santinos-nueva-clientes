@@ -1,3 +1,4 @@
+import {compactHeroUI} from "./hero-compact.js";
 import {clientAppUI} from "./client-app.js";
 import {cashSwitchUI} from "./cash-switch.js";
 import html from "./clientes-horarios.html";
@@ -27,7 +28,7 @@ export function removeCustomerAssistant(page) {
 }
 
 const baseCustomerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
-const customerPage=clientAppUI(cashSwitchUI(baseCustomerPage));
+const customerPage=compactHeroUI(clientAppUI(cashSwitchUI(baseCustomerPage)));
 export default {fetch(req,env){
   // Prevent the old customer AI endpoint from creating new requests.
   if(new URL(req.url).pathname === "/api/ai")
