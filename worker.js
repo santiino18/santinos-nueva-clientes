@@ -1,3 +1,4 @@
+import {cashSwitchUI} from "./cash-switch.js";
 import html from "./clientes-horarios.html";
 import reviewsHTML from "./client-reviews.html";
 import {serve} from "./routing.js";
@@ -24,7 +25,8 @@ export function removeCustomerAssistant(page) {
     .replace(/<script id="santino-ai-js">[\s\S]*?<\/script>/g, "");
 }
 
-const customerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
+const baseCustomerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
+const customerPage=cashSwitchUI(baseCustomerPage);
 export default {fetch(req,env){
   // Prevent the old customer AI endpoint from creating new requests.
   if(new URL(req.url).pathname === "/api/ai")

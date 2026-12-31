@@ -3,7 +3,7 @@ import {serveAsset} from "./assets.js";
 const rules={
  owner:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live","/api/calendar.ics"],POST:["/api/login","/api/logout","/api/book","/api/staff","/api/appointment","/api/attendance","/api/ai","/api/mp/webhook","/api/mp/check"]},
  staff:{GET:["/api/public","/api/slots","/api/session","/api/dashboard","/api/live"],POST:["/api/login","/api/logout","/api/book","/api/appointment","/api/attendance","/api/ai"]},
- client:{GET:["/api/reviews","/api/public","/api/slots","/api/live","/api/calendar.ics"],POST:["/api/reviews/submit","/api/request","/api/ai","/api/mp/start","/api/mp/status","/api/mp/cancel","/api/booking"]}
+ client:{GET:["/api/reviews","/api/public","/api/slots","/api/live","/api/calendar.ics"],POST:["/api/reviews/submit","/api/request","/api/ai","/api/mp/start","/api/mp/status","/api/mp/cancel","/api/mp/switch-cash","/api/booking"]}
 };
 export const allowedRoute=(site,path,method)=>Boolean(rules[site]?.[method]?.includes(path));
 export const scopeHeader="x-santino-internal-site";
