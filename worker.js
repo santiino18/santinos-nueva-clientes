@@ -1,3 +1,4 @@
+import {retireClassicUI} from "./retire-classic.js";
 import {personalizedCutUI} from "./personalized-cut.js";
 import {compactHeroUI} from "./hero-compact.js";
 import {clientAppUI} from "./client-app.js";
@@ -30,7 +31,7 @@ export function removeCustomerAssistant(page) {
 
 const baseCustomerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
 // Defer the small hero enhancement until the first page request. Avoid// another full-document transformation during Workers startup validation.
-const customerPage=personalizedCutUI(phoneLinksUI(sidebarOptionsUI(clientAppUI(cashSwitchUI(baseCustomerPage)))));
+const customerPage=retireClassicUI(personalizedCutUI(phoneLinksUI(sidebarOptionsUI(clientAppUI(cashSwitchUI(baseCustomerPage))))));
 
 let compactCustomerPage;
 export default {fetch(req,env){
