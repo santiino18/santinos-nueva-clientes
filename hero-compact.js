@@ -40,10 +40,17 @@ const css = `<style id="santino-compact-hero">
 @supports(-webkit-touch-callout:none){
   body.app-standalone::before{
     content:"";position:fixed;top:0;left:0;right:0;
-    height:env(safe-area-inset-top,0px);z-index:998;pointer-events:none;
-    background:linear-gradient(180deg,rgba(16,12,9,.82),rgba(16,12,9,.65))
+    height:env(safe-area-inset-top,0px);z-index:2147483646;pointer-events:none;
+    background:#171513
   }
   @media(display-mode:standalone){
+    /* iOS draws its status icons over the web viewport in translucent mode.
+       An opaque layer prevents scrolling buttons and text showing through. */
+    body:not(.app-standalone)::before{
+      content:"";position:fixed;top:0;left:0;right:0;
+      height:env(safe-area-inset-top,0px);z-index:2147483646;
+      pointer-events:none;background:#171513
+    }
     body:not(.app-standalone) .santino-hero-mark{top:calc(env(safe-area-inset-top,0px) + 8px)}
   }
 }
