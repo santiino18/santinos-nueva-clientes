@@ -28,9 +28,8 @@ export function removeCustomerAssistant(page) {
 }
 
 const baseCustomerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
-// Defer the small hero enhancement until the first page request. Avoid
-// another full-document transformation during Workers startup validation.
-const customerPage=clientAppUI(cashSwitchUI(baseCustomerPage));
+// Defer the small hero enhancement until the first page request. Avoid// another full-document transformation during Workers startup validation.
+const customerPage=sidebarOptionsUI(clientAppUI(cashSwitchUI(baseCustomerPage)));
 let compactCustomerPage;
 export default {fetch(req,env){
   // Prevent the old customer AI endpoint from creating new requests.
@@ -43,3 +42,69 @@ export default {fetch(req,env){
   }
   return serve(req,env,"client",customerPage);
 }};
+
+
+// Customer options drawer: opinions first, device history second.
+function sidebarClient(){
+ const d=document.getElementById("santino-options"),o=document.getElementById("santino-options-open");
+ if(!d||!o)return;
+ const buttons=[...d.querySelectorAll("[data-option]")],panels=[...d.querySelectorAll("[data-panel]")];
+ const historyBox=document.getElementById("mp-history"),empty=document.getElementById("santino-history-empty");
+ function refresh(){if(empty)empty.hidden=!!historyBox&&!historyBox.hidden;}
+ function show(key){
+  for(const b of buttons)b.setAttribute("aria-pressed",String(b.dataset.option===key));
+  for(const p of panels)p.hidden=p.dataset.panel!==key;
+  if(key==="reservas")refresh();
+ }
+ if(historyBox)new MutationObserver(refresh).observe(historyBox,{attributes:true,attributeFilter:["hidden"]});
+ function open(key=null){show(key);if(!d.open){if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","");}}
+ function close(){if(d.close)d.close();else d.removeAttribute("open");}
+ o.addEventListener("click",()=>open());
+ for(const b of buttons)b.addEventListener("click",()=>show(b.dataset.option));
+ document.getElementById("santino-options-close").addEventListener("click",close);
+ d.addEventListener("click",e=>{if(e.target===d)close();});
+ d.addEventListener("close",()=>{
+  if(d.open)return;
+  const box=document.getElementById("mp-history-listbox");if(box)box.open=false;
+  window.dispatchEvent(new Event("santino-options-closed"));show(null);o.focus({preventScroll:true});
+ });
+ document.getElementById("mp-history-new")?.addEventListener("click",close,{capture:true});
+ document.getElementById("santino-options-book").addEventListener("click",()=>{close();document.getElementById("reservar")?.scrollIntoView({behavior:"smooth"});});
+ function fromHash(){
+  if(location.hash==="#opiniones"||location.hash.startsWith("#opinar=")){
+   const token=location.hash.startsWith("#opinar=")?location.hash.slice(8):"";
+   open("opiniones");
+   if(/^[a-f0-9]{64}$/.test(token)){
+    const input=document.getElementById("rv-code"),go=document.getElementById("rv-continue");
+    if(input&&go&&document.getElementById("rv-form")?.hidden){input.value=token;go.click();try{history.replaceState(history.state,"",location.pathname+location.search);}catch{}}
+   }
+  }else if(location.hash==="#mp-history")open("reservas");
+ }
+ document.addEventListener("click",e=>{const a=e.target.closest?.('a[href="#opiniones"],a[href="#mp-history"]');if(a){e.preventDefault();open(a.hash==="#opiniones"?"opiniones":"reservas");}});
+ window.addEventListener("hashchange",fromHash);fromHash();
+}
+function sidebarOptionsUI(html){
+ if(typeof html!=="string"||html.includes('id="santino-options"'))return html;
+ const hist=html.match(/<section id="mp-history"(?=\s|>)[\s\S]*?<\/section>/);
+ const reviews=html.match(/<section id="opiniones"(?=\s|>)[\s\S]*?<\/section>/);
+ if(!hist||!reviews)return html;
+ let out=html.replace(reviews[0],"<!-- Opiniones: en opciones laterales -->");
+ const drawer='<button type="button" id="santino-options-open" aria-haspopup="dialog" aria-controls="santino-options">Opciones</button>'+
+ '<dialog id="santino-options" aria-labelledby="santino-options-title"><div class="so-head"><strong id="santino-options-title">Opciones</strong><button type="button" id="santino-options-close" aria-label="Cerrar opciones">Cerrar ✕</button></div>'+
+ '<nav aria-label="Opciones de clientes"><button type="button" data-option="opiniones" aria-pressed="false">Opiniones</button><button type="button" data-option="reservas" aria-pressed="false">Mis reservas</button></nav>'+
+ '<div data-panel="opiniones" hidden>'+reviews[0]+'</div><div data-panel="reservas" hidden>'+hist[0]+'<div id="santino-history-empty" hidden><p>Todavía no tenés reservas guardadas en este dispositivo.</p><button type="button" id="santino-options-book">Reservar turno</button></div></div></dialog>'+
+ '<script id="santino-options-js">(()=>{const __name=fn=>fn;('+sidebarClient.toString()+')();})();</script>';
+ out=out.replace(hist[0],()=>drawer);
+ out=out.replace('        irA(mpEl("mp-history"));','        mpEl("mp-history-detail").scrollIntoView?.({block:"nearest"});');
+ out=out.replace('      mpEl("mp-private-clear").addEventListener("click",privateClearDevice);',
+ '      window.addEventListener("santino-options-closed",()=>{mpHistoryViewEpoch++;const detail=mpEl("mp-history-detail");detail.hidden=true;detail.replaceChildren();mpHistoryRender();});\n      mpEl("mp-private-clear").addEventListener("click",privateClearDevice);');
+ const css='<style id="santino-options-style">'+
+ '#santino-options-open{position:fixed;right:0;top:42%;z-index:43;writing-mode:vertical-rl;border:1px solid #9bb741;border-right:0;border-radius:12px 0 0 12px;background:#c8ff3d;color:#182013;padding:12px 8px;font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 14px #0003}'+
+ '#santino-options{position:fixed;inset:0 0 0 auto;margin:0;width:min(440px,94vw);max-width:none;height:100%;height:100dvh;max-height:none;border:0;border-left:1px solid #65724c;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:#181a13;color:#f5f2eb;overflow:auto;overscroll-behavior:contain;font-family:system-ui,sans-serif;box-shadow:-8px 0 32px #0004}'+
+ '#santino-options::backdrop{background:#10150b88}#santino-options [hidden]{display:none!important}#santino-options .so-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}'+
+ '#santino-options button{font:700 .95rem system-ui,sans-serif;min-height:44px;border:1px solid #63704f;border-radius:10px;background:#262b1e;color:#f5f2eb;padding:10px 13px;cursor:pointer}'+
+ '#santino-options nav{display:grid;gap:8px}#santino-options nav button{text-align:left}#santino-options nav button[aria-pressed="true"],#santino-options #santino-options-book{background:#c8ff3d;color:#182013;border-color:#a4c633}'+
+ '#santino-options :focus-visible,#santino-options-open:focus-visible{outline:3px solid #95b921;outline-offset:3px}#santino-options #opiniones,#santino-options #mp-history{margin:18px 0 0;scroll-margin:0}'+
+ 'html[data-santino-theme="light"] #santino-options{background:#e5e8ea;color:#182013;border-color:#b7bfc2}html[data-santino-theme="light"] #santino-options button{background:#dfe3e5;color:#182013;border-color:#aeb7ba}html[data-santino-theme="light"] #santino-options nav button[aria-pressed="true"]{background:#c8ff3d;border-color:#91aa35}body.is-keyboard-cramped #santino-options-open,body.is-viewing-mp #santino-options-open{display:none}</style>';
+ return out.replace(/<\/head>/i,css+"</head>");
+}
