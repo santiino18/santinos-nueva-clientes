@@ -10,7 +10,7 @@ export function personalizedCutUI(page) {
     </span>
     <span class="visual-service-body">
       <span class="visual-service-top"><span class="visual-service-name">Corte personalizado</span><span class="visual-service-price">$ 20.000</span></span>
-      <span class="visual-service-desc">¿Tenés otro estilo en mente? Mostranos una foto al llegar. Corte a máquina o tijera y terminación. Diseños especiales y decoloración se cotizan aparte.</span>
+      <span class="visual-service-desc">¿Tenés otro estilo en mente? Mostranos una foto o decinos qué corte querés al llegar. Corte a máquina o tijera y terminación. Diseños especiales y decoloración se cotizan aparte.</span>
       <span class="visual-service-time">40 min</span>
     </span>
   </label>
