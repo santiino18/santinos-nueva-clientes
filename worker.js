@@ -29,7 +29,8 @@ export function removeCustomerAssistant(page) {
 
 const baseCustomerPage=customerThemeUI(privateHistoryUI(statusNavigationUI(repeatBookingUI(cancelledNoticeUI(holidayClientUI(paymentRedirectUI(readableUI(prioritizeCatalog(useBookingMessage(reduceClientLoad(fastPaymentUX(removeCustomerAssistant(html))))).replace("</main>",reviewsHTML+"</main>")))))))));
 // Defer the small hero enhancement until the first page request. Avoid// another full-document transformation during Workers startup validation.
-const customerPage=sidebarOptionsUI(clientAppUI(cashSwitchUI(baseCustomerPage)));
+const customerPage=phoneLinksUI(sidebarOptionsUI(clientAppUI(cashSwitchUI(baseCustomerPage))));
+
 let compactCustomerPage;
 export default {fetch(req,env){
   // Prevent the old customer AI endpoint from creating new requests.
@@ -107,4 +108,22 @@ function sidebarOptionsUI(html){
  '#santino-options :focus-visible,#santino-options-open:focus-visible{outline:3px solid #95b921;outline-offset:3px}#santino-options #opiniones,#santino-options #mp-history{margin:18px 0 0;scroll-margin:0}'+
  'html[data-santino-theme="light"] #santino-options{background:#e5e8ea;color:#182013;border-color:#b7bfc2}html[data-santino-theme="light"] #santino-options button{background:#dfe3e5;color:#182013;border-color:#aeb7ba}html[data-santino-theme="light"] #santino-options nav button[aria-pressed="true"]{background:#c8ff3d;border-color:#91aa35}body.is-keyboard-cramped #santino-options-open,body.is-viewing-mp #santino-options-open{display:none}</style>';
  return out.replace(/<\/head>/i,css+"</head>");
+}
+
+
+// Accessible blue links for the public booking number and footer.
+export function phoneLinksUI(page){
+ if(typeof page!=="string"||page.includes('id="santino-phone-style"'))return page;
+ const link='<a class="santino-phone-link" href="https://wa.me/5493416806705" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp de turnos en Rosario: +54 9 341 680-6705">+54 9 341 680-6705</a>';
+ const linked=page
+  .replaceAll("WhatsApp de turnos en Rosario: +54 9 341 680-6705",()=> "WhatsApp de turnos en Rosario: "+link)
+  .replaceAll("Turnos al +54 9 341 680-6705",()=> "Turnos al "+link);
+ const css='<style id="santino-phone-style">'+
+ ' .santino-phone-link, a[href^="tel:"]{color:#8fc6ff!important;text-decoration:underline!important;text-underline-offset:3px;font-weight:700}'+
+ ' html[data-santino-theme="light"] .santino-phone-link,html[data-santino-theme="light"] a[href^="tel:"]{color:#0645ad!important}'+
+ ' .santino-phone-link:visited,a[href^="tel:"]:visited{color:#8fc6ff!important}'+
+ ' html[data-santino-theme="light"] .santino-phone-link:visited,html[data-santino-theme="light"] a[href^="tel:"]:visited{color:#0645ad!important}'+
+ ' .santino-phone-link:focus-visible,a[href^="tel:"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}'+
+ ' </style>';
+ return linked.replace(/<\/head>/i,()=>css+"</head>");
 }
