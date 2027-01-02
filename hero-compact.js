@@ -198,7 +198,69 @@ export function compactHeroUI(html) {
     html[data-santino-theme="dark"] body:is(.santino-liquid,.santino-browser-dock) #barra-inferior{background:#252b20!important}
     }
   </style>`;
-  return page.replace("</head>",()=>seam+bookingDock+"</head>");
+  const viewportFit=`<style id="santino-standalone-viewport-fit">
+    /* In the installed app, cover the whole viewport once. Safe insets
+       protect content and controls, not a second empty strip below them. */
+    html.santino-iphone-standalone,
+    html.santino-iphone-standalone body.santino-liquid {
+      width:100%;height:100%;margin:0;background-color:var(--bg-outer)!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid:not(.is-keyboard-cramped):not(.santino-typing) main.santino-viewport {
+      position:fixed!important;top:0!important;bottom:auto!important;
+      left:0!important;right:0!important;height:100vh!important;height:100dvh!important;
+      max-height:none!important;width:100%!important;max-width:none!important;margin:0!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid main.santino-viewport {
+      overflow:hidden!important;
+    }
+    @supports(overflow:clip) {
+      html.santino-iphone-standalone body.santino-liquid main.santino-viewport {
+        overflow:clip!important;
+      }
+    }
+    html.santino-iphone-standalone body.santino-liquid:not(.is-keyboard-cramped):not(.santino-typing) .santino-pane {
+      top:env(safe-area-inset-top,0px)!important;bottom:0!important;
+    }
+    /* Equal gutters on both sides. The fixed options tab fits in the
+       gutter instead of pushing every section to the left. */
+    html.santino-iphone-standalone body.santino-liquid .santino-pane > :not(.hero) {
+      --home-gutter:max(32px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+      width:auto!important;min-width:0!important;max-width:none!important;
+      margin-left:var(--home-gutter)!important;margin-right:var(--home-gutter)!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid #santino-options-open {
+      width:32px!important;max-width:32px!important;min-width:0!important;
+      padding:8px 4px!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid .hero .hero-content {
+      padding-left:max(18px,env(safe-area-inset-left,0px))!important;
+      padding-right:max(32px,env(safe-area-inset-right,0px))!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid .santino-pane {
+      padding-bottom:calc(var(--liquid-nav-height,82px) + 16px)!important;
+      scroll-padding-bottom:calc(var(--liquid-nav-height,82px) + 16px);
+    }
+    html.santino-iphone-standalone body.santino-liquid.santino-has-selection .santino-pane {
+      padding-bottom:calc(var(--liquid-nav-height,82px) + var(--liquid-bar-height,72px) + 16px)!important;
+      scroll-padding-bottom:calc(var(--liquid-nav-height,82px) + var(--liquid-bar-height,72px) + 16px);
+    }
+    html.santino-iphone-standalone body.santino-liquid:is(.is-keyboard-cramped,.santino-typing) .santino-pane {
+      padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px)!important;
+      scroll-padding-bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+    }
+  </style>`;
+  const guard=`<script id="santino-horizontal-scroll-guard">(()=>{
+    // Some WebViews scroll overflow:hidden ancestors when a focused
+    // control enters view. Only the pane may scroll vertically; navigation
+    // owns horizontal movement through transforms.
+    const reset=e=>{const el=e.target;if(el?.matches?.("main.santino-viewport,.santino-pane")&&el.scrollLeft)el.scrollLeft=0;};
+    document.addEventListener("scroll",reset,true);
+    document.addEventListener("focusin",()=>requestAnimationFrame(()=>{
+      document.querySelectorAll("main.santino-viewport,.santino-pane").forEach(el=>{if(el.scrollLeft)el.scrollLeft=0;});
+    }));
+  })();</script>`;
+  return page.replace("</head>",()=>seam+bookingDock+viewportFit+"</head>")
+    .replace("</body>",()=>guard+"</body>");
 }
 
 const applyClientLiquid=(()=>{
