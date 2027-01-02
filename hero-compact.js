@@ -259,8 +259,8 @@ export function compactHeroUI(html) {
       document.querySelectorAll("main.santino-viewport,.santino-pane").forEach(el=>{if(el.scrollLeft)el.scrollLeft=0;});
     }));
   })();</script>`;
-  return page.replace("</head>",()=>seam+bookingDock+viewportFit+"</head>")
-    .replace("</body>",()=>guard+"</body>");
+  return navigationPerformanceUI(page.replace("</head>",()=>seam+bookingDock+viewportFit+"</head>")
+    .replace("</body>",()=>guard+"</body>"));
 }
 
 const applyClientLiquid=(()=>{
@@ -723,4 +723,82 @@ export function optionsStabilityUI(html){
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
  })();</script>`;
  return html.replace("</head>",()=>css+"</head>").replace("</body>",()=>portal+"</body>");
+}
+
+// Keep navigation on the compositor while the fingers or spring move it.
+// The generated script is patched after the gesture and accessibility layers
+// have been installed, so there is still a single navigation controller.
+function navigationPerformanceUI(html) {
+ const re=/<script id="santino-glass-v2-script">([\s\S]*?)<\/script>/;
+ const match=html.match(re);if(!match)return html;
+ let js=match[1];
+ const measure='  function measure(){';
+ const paintStart=js.indexOf('  function paint(){');
+ const paintEnd=js.indexOf('  function select(i){',paintStart);
+ const settleStart=js.indexOf('  function stop(){',paintEnd);
+ const settleEnd=js.indexOf('  function indexFor(el)',settleStart);
+ if(!js.includes(measure)||paintStart<0||paintEnd<0||settleStart<0||settleEnd<0)return html;
+ js=js.replace(measure,`  let navStep=1;
+  const paneVisible=panes.map(()=>null);
+  function measure(){
+    // Read geometry only on resize, never after a frame's style writes.
+    navStep=Math.max(1,nav.clientWidth/4);
+    drop.style.width=Math.max(1,navStep-12)+"px";`);
+ const p0=js.indexOf('  function paint(){'),p1=js.indexOf('  function select(i){',p0);
+ js=js.slice(0,p0)+`  function paint(){
+    for(let i=0;i<panes.length;i++){
+      const p=panes[i],distance=i-position,visible=Math.abs(distance)<1;
+      if(visible)p.style.transform="translate3d("+(distance*100)+"%,0,0)";
+      if(paneVisible[i]!==visible){
+        p.style.visibility=visible?"visible":"hidden";paneVisible[i]=visible;
+      }
+    }
+    const w=navStep,dockPosition=Math.max(0,Math.min(3,position));
+    drop.style.transform="translate3d("+(dockPosition*w+6)+"px,0,0) scaleX("+
+      (1+Math.min(Math.max(0,2*Math.min(dockPosition*w+2,(3-dockPosition)*w+2)/Math.max(1,w-12)),Math.min(.10,Math.abs(velocity)*.018)+(pressed ? .025 : 0)))+")";
+    links.forEach((a,i)=>a.style.setProperty("--liquid-mag",String(1+Math.max(0,1-Math.abs(position-i))*.09)));
+  }
+`+js.slice(p1);
+ const s0=js.indexOf('  function stop(){'),s1=js.indexOf('  function indexFor(el)',s0);
+ js=js.slice(0,s0)+`  function stop(){
+    cancelAnimationFrame(frame);frame=0;lastTime=0;
+    document.body.classList.remove("santino-page-moving");
+  }
+  function settle(i,initialV=0,instant=false){
+    stop();select(i);velocity=clamp(initialV,-8,8);
+    if(instant||reduce.matches){position=active;velocity=0;paint();return;}
+    if(Math.abs(position-active)<.001&&Math.abs(velocity)<.015){position=active;velocity=0;paint();return;}
+    const start=performance.now(),a=position-active,omega=19,b=velocity+omega*a;
+    document.body.classList.add("santino-page-moving");
+    // Closed-form spring: dropped frames do not change its speed or endpoint.
+    function tick(now){
+      const t=Math.max(0,(now-start)/1000),decay=Math.exp(-omega*t);
+      const offset=(a+b*t)*decay;
+      position=active+offset;velocity=(b-omega*(a+b*t))*decay;
+      if(t>=.42||Math.abs(offset)<.0008&&Math.abs(velocity)<.02){
+        position=active;velocity=0;frame=0;lastTime=0;paint();
+        document.body.classList.remove("santino-page-moving");return;
+      }
+      paint();frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
+`+js.slice(s1);
+ js=js.replace('d.mode="x";stop();d.p=position;', 'd.mode="x";stop();document.body.classList.add("santino-page-moving");d.p=position;');
+ // The two glass surfaces do not need to resample a moving page on every frame.
+ const style=`<style id="santino-navigation-performance">
+   body.santino-liquid .santino-pane{will-change:auto!important}
+   body.santino-liquid.santino-page-moving .santino-pane{will-change:transform!important}
+   html body.santino-liquid.santino-page-moving .santino-liquid-nav::before,
+   html body.santino-liquid.santino-page-moving #barra-inferior {
+     -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+     background:rgba(231,237,227,.94)!important;
+   }
+   html[data-santino-theme="dark"] body.santino-liquid.santino-page-moving .santino-liquid-nav::before,
+   html[data-santino-theme="dark"] body.santino-liquid.santino-page-moving #barra-inferior {
+     background:rgba(37,43,32,.97)!important;
+   }
+ </style>`;
+ return html.replace(re,()=>'<script id="santino-glass-v2-script">'+js+'</script>')
+   .replace('</head>',()=>style+'</head>');
 }
