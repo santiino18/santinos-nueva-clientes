@@ -26,13 +26,13 @@ assert.notEqual(namedSW,sw);
 const listeners={},cached=[],deleted=[];
 const cache={addAll:async files=>cached.push(...files),match:async req=>String(req)==="/app-offline" ? new Response("offline") : null};
 const ctx={URL,Response,fetch:async()=>{throw Error("offline")},caches:{
- open:async()=>cache,keys:async()=>["santinos-client-app-v0","santinos-client-app-v1","other-app"],delete:async k=>deleted.push(k)
+ open:async()=>cache,keys:async()=>["santinos-client-app-v0","santinos-client-app-v1","santinos-client-app-v2","other-app"],delete:async k=>deleted.push(k)
 },self:{location:{origin:"https://app.test"},clients:{claim:async()=>{}},skipWaiting:()=>{},addEventListener:(name,fn)=>listeners[name]=fn}};
 vm.runInNewContext(namedSW,ctx);
 let work;listeners.install({waitUntil:p=>work=p});await work;
 assert.ok(cached.includes("/app-offline"));assert.ok(!cached.some(x=>x.includes("/api/")));
 listeners.activate({waitUntil:p=>work=p});await work;
-assert.deepEqual(deleted,["santinos-client-app-v0"]);
+assert.deepEqual(deleted,["santinos-client-app-v0","santinos-client-app-v1"]);
 let response;const run=(url,method="GET",mode="cors")=>{
  response=undefined;listeners.fetch({request:{url,method,mode},respondWith:p=>response=p});return response;
 };

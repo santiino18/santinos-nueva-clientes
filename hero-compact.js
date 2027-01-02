@@ -179,7 +179,12 @@ function smoothDockUI(html){
   "  for(const p of panes)p.addEventListener('scroll',()=>{if(p!==panes[active])return;const progress=document.getElementById('progreso'),up=document.getElementById('arriba'),max=p.scrollHeight-p.clientHeight;if(progress)progress.style.transform='scaleX('+(max>0?p.scrollTop/max:0)+')';up?.classList.toggle('ver',p.scrollTop>500);},{passive:true});\n";
  js=js.slice(0,c)+installed+js.slice(d);
  js=dockMotion.toString().replace('dockMotion','makeDockMotion')+'\n'+dockWatch.toString().replace('dockWatch','watchDock')+'\n'+js;
+ // Worker bundling can add __name references to function.toString().
+ // Keep the helper local to the generated browser script, not on window.
+ js='(function(__name){\n'+js+'\n})(fn=>fn);';
  const css=[
+ 'body.santino-liquid .santino-pane{visibility:hidden}',
+ 'body.santino-liquid #santino-pane-0{visibility:visible}',
  'body.santino-liquid .santino-liquid-nav{height:64px!important;padding:3px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}',
  'body.santino-liquid .santino-liquid-nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:999px;border:1px solid #ffffffbf;background:linear-gradient(155deg,#f7fbf494,#d5e1d26b);-webkit-backdrop-filter:blur(20px) saturate(145%) brightness(1.1);backdrop-filter:blur(20px) saturate(145%) brightness(1.1);box-shadow:0 5px 18px #141c1224,inset 0 1px 1px #ffffffb0;transform-origin:bottom center;transform:scaleY(calc(.71875 + .28125 * var(--dock-open,1)))}',
  'body.santino-liquid .santino-liquid-nav .santino-drop{top:calc(3px + 18px * (1 - var(--dock-open,1)))!important;bottom:3px!important}',
