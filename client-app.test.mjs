@@ -32,7 +32,7 @@ vm.runInNewContext(namedSW,ctx);
 let work;listeners.install({waitUntil:p=>work=p});await work;
 assert.ok(cached.includes("/app-offline"));assert.ok(!cached.some(x=>x.includes("/api/")));
 listeners.activate({waitUntil:p=>work=p});await work;
-assert.deepEqual(deleted,["santinos-client-app-v0","santinos-client-app-v1"]);
+assert.deepEqual(deleted,["santinos-client-app-v0","santinos-client-app-v1","santinos-client-app-v2"]);
 let response;const run=(url,method="GET",mode="cors")=>{
  response=undefined;listeners.fetch({request:{url,method,mode},respondWith:p=>response=p});return response;
 };
