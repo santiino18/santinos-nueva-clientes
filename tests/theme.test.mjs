@@ -22,7 +22,12 @@ function harness({systemLight=false,saved='auto',blocked=false}={}){
 }
 test('published customer page includes theme once, all customer controls and no AI/tutorial',()=>{
  for(const id of ['santino-theme-style','santino-theme-js','mp-history-empty','form-reserva','btn-reservar','opiniones','mp-result'])assert.equal(page.split('id="'+id+'"').length,2,id);
- for(const id of ['santino-ai','sg-dialog','santino-theme-select','btn-ir-nosotros'])assert.ok(!page.includes('id="'+id+'"'));
+ for(const id of ['santino-ai','sg-dialog','btn-ir-nosotros'])assert.ok(!page.includes('id="'+id+'"'));
+ const drawer=page.match(/<dialog id="santino-options"[\s\S]*?<\/dialog>/)?.[0]||'';
+ assert.equal(page.split('id="santino-theme-select"').length,2);
+ assert.match(drawer,/<select id="santino-theme-select"[^>]*>[\s\S]*?<\/select>/);
+ for(const [value,label] of [['light','Claro'],['dark','Oscuro'],['auto','Automático']])
+   assert.ok(drawer.includes('<option value="'+value+'">'+label+'</option>'));
  assert.equal(customerThemeUI(page),page);
  assert.equal(customerThemeUI('<html/>'),'<html/>');
  assert.doesNotMatch(script,/\bfetch\s*\(|\/api\/|clear\(|removeItem\(/);

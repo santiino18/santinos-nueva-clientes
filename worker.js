@@ -143,6 +143,7 @@ function optionsDesignUI(html) {
  const head='<div class="so-head"><div class="so-brand"><img src="/assets/logo.jpg" alt="" width="46" height="46"><div><span class="so-kicker">SANTINO’S · CLIENTES</span><strong id="santino-options-title">Opciones</strong></div></div><button type="button" id="santino-options-close" aria-label="Cerrar opciones">'+close+'</button></div>';
  let out=html.replace(/<div class="so-head"><strong id="santino-options-title">Opciones<\/strong><button type="button" id="santino-options-close"[^>]*>[\s\S]*?<\/button><\/div>/,()=>head);
  out=out.replace(/<nav aria-label="Opciones de clientes">[\s\S]*?<\/nav>/,()=>'<nav aria-label="Opciones de clientes"><span class="so-label">Accesos rápidos</span>'+card("opiniones",star,"Opiniones","Experiencias de clientes")+card("reservas",calendar,"Mis reservas","Tus turnos guardados")+'</nav>');
+ out=out.replace('</nav><div data-panel="opiniones" hidden>',()=>'</nav><div class="so-appearance"><label for="santino-theme-select"><strong>Apariencia</strong><small>Elegí el tema de la página</small></label><select id="santino-theme-select" aria-label="Tema de apariencia"><option value="light">Claro</option><option value="dark">Oscuro</option><option value="auto">Automático</option></select></div><div data-panel="opiniones" hidden>');
  out=out.replace('<dialog id="santino-options" aria-labelledby="santino-options-title">','<dialog id="santino-options" aria-labelledby="santino-options-title" tabindex="-1" autofocus>');
  const style=`<style id="santino-options-design">
  #santino-options{
@@ -187,6 +188,13 @@ function optionsDesignUI(html) {
  #santino-options nav button[aria-pressed="true"] .so-icon{background:var(--so-accent);color:#182013}
  #santino-options button:focus-visible{outline:2px solid #729629!important;outline-offset:2px}
  #santino-options [data-panel]{margin-top:16px}
+ #santino-options .so-appearance{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px;border:1px solid var(--so-line);border-radius:15px;background:var(--so-card);color:var(--so-ink)}
+ #santino-options .so-appearance label{display:grid;gap:3px;min-width:0;cursor:pointer}
+ #santino-options .so-appearance strong{font-size:16px;line-height:1.25}
+ #santino-options .so-appearance small{font-size:13px;line-height:1.3;color:var(--so-muted)}
+ #santino-options #santino-theme-select{appearance:auto;-webkit-appearance:menulist;flex:0 0 auto;max-width:52%;min-height:44px;border:1px solid var(--so-line);border-radius:10px;padding:8px;background:var(--so-bg);color:var(--so-ink);font:600 15px/1.3 var(--font-sans,system-ui,sans-serif)}
+ #santino-options #santino-theme-select option{background:var(--so-card);color:var(--so-ink)}
+ #santino-options #santino-theme-select:focus-visible{outline:2px solid #729629;outline-offset:2px}
  @media(prefers-reduced-motion:reduce){#santino-options button{transition:none!important}}
  </style>`;
  return out.replace("</head>",()=>style+"</head>");
