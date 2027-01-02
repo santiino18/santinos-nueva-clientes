@@ -115,7 +115,7 @@ function glassClientUI(html){
         .replace(/<script id="santino-liquid-script">[\s\S]*?<\/script>/g,"");
  out=out.replace("</head>",()=>'<style id="santino-glass-v2-style">'+glassClientCSS+'</style></head>');
  const end=out.lastIndexOf("</body>");
-  return gestureFixUI(iphoneStandaloneUI(smoothDockUI(out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end))));
+  return optionsStabilityUI(gestureFixUI(iphoneStandaloneUI(smoothDockUI(out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end)))));
 }
 
 // Smooth, reversible glass dock. Keep the page geometry stable during motion.
@@ -429,4 +429,33 @@ function gestureFixUI(html) {
  </style>`;
  const out=html.replace(re,()=>'<script id="santino-glass-v2-script">'+js+'</script>');
  return out.replace('</head>',()=>css+'</head>');
+}
+
+// Keep the options tab outside transformed/scrolling panes. A stable small
+// viewport unit avoids following Safari's collapsing browser chrome.
+export function optionsStabilityUI(html){
+ if(typeof html!=="string"||html.includes('id="santino-options-stable"'))return html;
+ const css=`<style id="santino-options-stable">
+ :is(html.santino-iphone-standalone,html) body #santino-options-open{
+  position:fixed!important;left:auto!important;right:env(safe-area-inset-right,0px)!important;
+  top:50vh!important;bottom:auto!important;margin:0!important;
+  transform:translateY(-50%)!important;translate:none!important;scale:none!important;
+  animation:none!important;transition:none!important;z-index:43;
+  touch-action:manipulation;
+ }
+ @supports(height:100svh){
+  :is(html.santino-iphone-standalone,html) body #santino-options-open{top:calc(50svh + (env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) / 2)!important}
+ }
+ body.is-keyboard-cramped #santino-options-open,body.is-viewing-mp #santino-options-open{display:none!important}
+ </style>`;
+ const portal=`<script id="santino-options-portal">(()=>{
+  function mount(){
+   for(const id of ["santino-options-open","santino-options"]){
+    const el=document.getElementById(id);
+    if(el&&el.parentElement!==document.body)document.body.append(el);
+   }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+ })();</script>`;
+ return html.replace("</head>",()=>css+"</head>").replace("</body>",()=>portal+"</body>");
 }
