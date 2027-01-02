@@ -67,7 +67,24 @@ export function compactHeroUI(html) {
   const headerAt=html.indexOf(header);if(headerAt<0)return html;
   const mark='<span class="santino-hero-mark" aria-hidden="true"><img src="/assets/logo.jpg" alt="" width="46" height="46"></span>';
   const meta='<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">';
-  return glassClientUI(html.slice(0,headEnd)+css+meta+html.slice(headEnd,headerAt+header.length)+mark+html.slice(headerAt+header.length));
+  const page=glassClientUI(html.slice(0,headEnd)+css+meta+html.slice(headEnd,headerAt+header.length)+mark+html.slice(headerAt+header.length));
+  // Installed iPhone app: the hero used --bg-page while the scrolling
+  // home canvas used --bg-outer, leaving a visible horizontal seam.
+  const seam=`<style id="santino-standalone-home-seam">
+    html.santino-iphone-standalone body.santino-liquid #santino-pane-0,
+    html.santino-iphone-standalone body.santino-liquid #santino-pane-0 > .hero,
+    html.santino-iphone-standalone body.santino-liquid #santino-pane-0 .hero .hero-media {
+      background-color:var(--bg-outer)!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid #santino-pane-0 .hero .hero-content {
+      background:transparent!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid #santino-pane-0 .hero .hero-media::after {
+      background:linear-gradient(to bottom,rgba(16,12,9,.4) 0%,transparent 28%,transparent 42%,var(--bg-outer) 90%,var(--bg-outer) 100%)!important;
+      pointer-events:none;
+    }
+  </style>`;
+  return page.replace("</head>",()=>seam+"</head>");
 }
 
 const applyClientLiquid=(()=>{
