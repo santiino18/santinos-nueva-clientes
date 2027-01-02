@@ -1,5 +1,5 @@
 // Progressive enhancement only: booking and payment remain server-authoritative.
-const VERSION = "santinos-client-app-v2";
+const VERSION = "santinos-client-app-v3";
 const OFFLINE = "/app-offline";
 const STATIC = [OFFLINE, "/app-icons/apple-touch-icon.png", "/app-icons/icon-192.png", "/app-icons/icon-512.png"];
 
