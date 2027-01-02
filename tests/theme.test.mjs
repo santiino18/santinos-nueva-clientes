@@ -41,17 +41,19 @@ test('auto follows system while explicit light and dark persist, without changin
  h.storage('auto');assert.equal(h.root['data-santino-theme'],'light');assert.equal(h.select.value,'auto');
  const next=harness({saved:'dark',systemLight:true});assert.equal(next.root['data-santino-theme'],'dark');
 });
-test('disabled storage still follows system and accepts manual selection',()=>{
- const h=harness({blocked:true,systemLight:true});assert.equal(h.root['data-santino-theme'],'light');h.change('dark');assert.equal(h.root['data-santino-theme'],'dark');
+test('disabled storage still defaults dark and accepts manual selection',()=>{
+ const h=harness({blocked:true,systemLight:true});assert.equal(h.root['data-santino-theme'],'dark');h.change('light');assert.equal(h.root['data-santino-theme'],'light');
 });
 
-test('first visit defaults to light even when the device uses dark mode',()=>{
- const h=harness({saved:null,systemLight:false});
+test('first visit defaults to dark regardless of device; explicit preferences persist',()=>{
+ const h=harness({saved:null,systemLight:true});
+ assert.equal(h.root['data-santino-theme'],'dark');assert.equal(h.meta.content,'#100c09');
+ assert.equal(h.select.value,'dark');h.system(false);assert.equal(h.root['data-santino-theme'],'dark');
+ h.change('light');assert.equal(h.stored.get('santino-client-theme-v2'),'light');
+ assert.equal(harness({saved:'light',systemLight:false}).root['data-santino-theme'],'light');
+ h.change('auto');assert.equal(h.root['data-santino-theme'],'dark');h.system(true);
  assert.equal(h.root['data-santino-theme'],'light');
- assert.equal(h.select.value,'light');
- h.system(false);assert.equal(h.root['data-santino-theme'],'light');
- h.change('dark');assert.equal(h.root['data-santino-theme'],'dark');
- h.change('auto');assert.equal(h.root['data-santino-theme'],'dark');
+ h.storage(null);assert.equal(h.root['data-santino-theme'],'dark');
 });
 
 test('about content is first, with booking sections and links intact',()=>{
