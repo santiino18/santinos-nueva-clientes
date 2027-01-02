@@ -1,5 +1,5 @@
 // Progressive enhancement only: booking and payment remain server-authoritative.
-const VERSION = "santinos-client-app-v1";
+const VERSION = "santinos-client-app-v2";
 const OFFLINE = "/app-offline";
 const STATIC = [OFFLINE, "/app-icons/apple-touch-icon.png", "/app-icons/icon-192.png", "/app-icons/icon-512.png"];
 
@@ -11,7 +11,7 @@ export const appShortcuts = [
 
 function serviceWorker(version, files) {
   self.addEventListener("install", event => {
-    event.waitUntil(caches.open(version).then(cache => cache.addAll(files)));
+    event.waitUntil(caches.open(version).then(cache => cache.addAll(files)).then(() => self.skipWaiting()));
   });
   self.addEventListener("activate", event => {
     event.waitUntil(caches.keys().then(keys => Promise.all(keys
@@ -250,7 +250,12 @@ function enhanceApp() {
     sync();
   }
   if("serviceWorker" in navigator && window.isSecureContext){
-    navigator.serviceWorker.register("/app-sw.js").then(reg=>{
+    navigator.serviceWorker.register("/app-sw.js", {updateViaCache:"none"}).then(reg=>{
+      // Check on reopening without reloading a booking in progress.
+      let lastUpdate=Date.now();
+      document.addEventListener("visibilitychange",()=>{
+        if(!document.hidden&&Date.now()-lastUpdate>60000){lastUpdate=Date.now();reg.update().catch(()=>{});}
+      });
       function update(){
         if(!reg.waiting||!navigator.serviceWorker.controller||$("app-update"))return;
         const box=document.createElement("div");box.id="app-update";box.className="app-update";
