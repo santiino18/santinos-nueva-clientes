@@ -196,3 +196,13 @@ function smoothDockUI(html){
  return html.replace(/<script id="santino-glass-v2-script">[\s\S]*?<\/script>/,()=>'<script id="santino-glass-v2-script">'+js+'</script>')
   .replace('</head>',()=>'<style id="santino-smooth-dock">'+css+'</style></head>');
 }
+
+// Keep off-screen panes out of the compositor, including on iOS Safari.
+const smoothDockWithoutPaneIsolation = smoothDockUI;
+smoothDockUI = function(html) {
+  const out = smoothDockWithoutPaneIsolation(html);
+  const from = 'panes.forEach((p,i)=>{p.style.transform="translate3d("+((i-position)*100)+"%,0,0)";});';
+  const to = 'panes.forEach((p,i)=>{const distance=i-position;p.style.visibility=Math.abs(distance)>=1?"hidden":"visible";p.style.transform="translate3d("+(distance*100)+"%,0,0)";});';
+  if (!out.includes(from)) return out;
+  return out.replace(from, () => to).replace('</head>', () => '<style>body.santino-liquid .santino-pane{isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden}</style></head>');
+};
