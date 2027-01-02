@@ -23,19 +23,29 @@ export function statusNavigationUI(html){
         const epoch=mpTravelEpoch;
         mpTravelTarget=target;
         const live=()=>epoch===mpTravelEpoch&&!target.hidden&&!document.hidden&&target.dataset.phase!=="redirecting";
+        let pane=null;
         const goal=()=>{
+          if(pane){
+            return Math.max(0,Math.min(pane.scrollHeight-pane.clientHeight,pane.scrollTop+target.getBoundingClientRect().top-pane.getBoundingClientRect().top-20));
+          }
           const viewport=window.visualViewport;
           const offset=viewport?.offsetTop||0;
           const gap=20;
           return Math.max(0,Math.min(document.scrollingElement.scrollHeight-document.scrollingElement.clientHeight,window.scrollY+target.getBoundingClientRect().top-offset-gap));
         };
-        const jump=top=>window.scrollTo({top,left:0,behavior:"auto"});
+        const jump=top=>pane?pane.scrollTo({top,behavior:"auto"}):window.scrollTo({top,left:0,behavior:"auto"});
         document.documentElement.classList.add("mp-status-travel");
         // Wait for the new banner and the submit handler's final slot/grid
         // render to settle. Recompute as Safari/Chrome chrome or keyboard moves.
         mpTravelFrame=requestAnimationFrame(()=>{mpTravelFrame=requestAnimationFrame((start)=>{
           if(!live()){mpStopTravel();return}
-          const from=window.scrollY,distance=Math.abs(goal()-from);
+          pane=target.closest(".santino-pane");
+          if(pane?.inert){
+            const nav=window.santinoNavigation,i=nav?.indexFor(target);
+            if(!explicit||i==null||i<0){mpStopTravel();return}
+            nav.go(i,true);
+          }
+          const from=pane?pane.scrollTop:window.scrollY,distance=Math.abs(goal()-from);
           const duration=movimiento.matches?0:Math.min(680,Math.max(320,distance/5));
           const tick=now=>{
             if(!live()){mpStopTravel();return}
@@ -54,6 +64,7 @@ export function statusNavigationUI(html){
         })});
       }
       function mpNavigateStatus(card,r,phase,explicit){
+        requestAnimationFrame(mpSyncViewportBar);
         const key=[r.lookup||mpLookup,phase,r.payment,r.booking||"",mpEl("mp-title").textContent].join("|");
         const changed=key!==mpTravelKey;
         mpTravelKey=key;
@@ -62,7 +73,7 @@ export function statusNavigationUI(html){
         if(card.hidden)return; // respects the 100-second compact notice
         if(explicit||changed){
           mpEl("mp-submit-error").hidden=true;
-          mpScrollStatus(card,explicit||enviando||mpCancelling||mpRetrying);
+          mpScrollStatus(card,phase==="success"||explicit||enviando||mpCancelling||mpRetrying);
         }
       }
       function mpShowSubmitError(message){
@@ -90,6 +101,17 @@ export function statusNavigationUI(html){
   patch('        enviando=true;btnReservar.disabled=true;','        enviando=true;btnReservar.disabled=true;mpEl("mp-submit-error").hidden=true;');
   // Avoid the guard's form-error scroll racing the main receipt scroll.
   patch("mostrarError('Ya tenés una reserva pendiente. Consultá su estado antes de crear otra.');","mensajeError.textContent='Ya tenés una reserva pendiente. Consultá su estado antes de crear otra.';mensajeError.classList.add('is-visible');");
+  patch(`      function mpSyncViewportBar(){
+        const card=mpEl("mp-result");
+        const active=!card.hidden&&card.getBoundingClientRect().bottom>140;
+        document.body.classList.toggle("is-viewing-mp",active);
+      }`,`      function mpSyncViewportBar(){
+        const card=mpEl("mp-result"),pane=card.closest(".santino-pane"),r=card.getBoundingClientRect(),v=pane?.getBoundingClientRect();
+        const active=!card.hidden&&(!pane||(!pane.inert&&r.bottom>v.top+80&&r.top<v.bottom-16));
+        document.body.classList.toggle("is-viewing-mp",active);
+      }`);
+  patch('      window.addEventListener("scroll",mpSyncViewportBar,{passive:true});',
+    '      document.addEventListener("scroll",mpSyncViewportBar,{passive:true,capture:true});\n      document.addEventListener("santino-pane-change",mpSyncViewportBar);');
   patch('</head>',`<style id="santino-status-navigation-style">
     html.mp-status-travel{scroll-behavior:auto!important}
     #mp-submit-error{margin:8px 0 18px;scroll-margin-top:20px}
@@ -98,8 +120,46 @@ export function statusNavigationUI(html){
     #mp-submit-error h2{font-size:clamp(1.35rem,5.4vw,1.9rem);line-height:1.18;margin:8px 0}
     #mp-submit-error-text{line-height:1.5;color:#f5f2eb}
     #mp-result{scroll-margin-top:20px}
+    html.mp-status-travel .santino-pane{scroll-behavior:auto!important}
+    body.santino-liquid.santino-receipt-focus .santino-pane{
+      bottom:0!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)!important;
+      scroll-padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
+    }
+    body.santino-liquid.santino-receipt-focus :is(.santino-liquid-nav,#barra-inferior,#arriba),
+    body.santino-browser-dock.santino-receipt-focus :is(#barra-inferior,#arriba){display:none!important}
+    html.santino-iphone-standalone body.santino-liquid.santino-receipt-focus main.santino-viewport{
+      position:fixed!important;inset:0!important;height:auto!important;max-height:none!important;
+    }
+    html.santino-iphone-standalone body.santino-liquid.santino-receipt-focus .santino-pane{
+      top:env(safe-area-inset-top,0px)!important;
+    }
+    body.santino-browser-dock.santino-receipt-focus #mp-result{margin-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+    #santino-receipt-menu{display:none}
+    body.santino-receipt-focus #santino-receipt-menu{display:inline-flex}
     @media(prefers-reduced-motion:reduce){html.mp-status-travel{scroll-behavior:auto!important}}
   </style></head>`);
+  patch('</body>',`<script id="santino-receipt-focus">(()=>{
+    function mount(){
+      const card=document.getElementById("mp-result");if(!card)return;
+      const actions=card.querySelector(".mp-actions");
+      if(actions&&!document.getElementById("santino-receipt-menu")){
+        const back=document.createElement("button");back.type="button";back.id="santino-receipt-menu";
+        back.className="mp-btn mp-ghost";back.textContent="Volver al menú";actions.append(back);
+        back.addEventListener("click",()=>{
+          const nav=window.santinoNavigation;
+          if(nav){nav.go(0,true);sync();document.body.classList.remove("is-viewing-mp");}
+          else {document.body.classList.remove("santino-receipt-focus","is-viewing-mp");location.hash="#portada";document.getElementById("portada")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
+        });
+      }
+      function sync(){
+        const pane=card.closest(".santino-pane");
+        document.body.classList.toggle("santino-receipt-focus",!!((!pane||!pane.inert)&&!card.hidden&&card.dataset.phase==="success"));
+      }
+      new MutationObserver(sync).observe(card,{attributes:true,attributeFilter:["hidden","data-phase"]});
+      document.addEventListener("santino-pane-change",sync);sync();
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+  })();</script></body>`);
   return out;
  }catch{return html}
 }

@@ -10,12 +10,12 @@ const source=page.slice(page.indexOf('      let mpTravelEpoch='),page.indexOf(' 
 function fixture(reduce=false){
  let time=0,seq=0,scrollY=4000,top=120,offset=16,editing=false,blur=0;
  const frames=new Map(),timers=new Map(),jumps=[],classes=new Set();
- const card={hidden:false,dataset:{phase:'awaiting'},getBoundingClientRect:()=>({top:top-scrollY})};
- const err={hidden:true,dataset:{phase:'rejected'},getBoundingClientRect:()=>({top:100-scrollY})};
+ const card={hidden:false,closest:()=>null,dataset:{phase:'awaiting'},getBoundingClientRect:()=>({top:top-scrollY})};
+ const err={hidden:true,closest:()=>null,dataset:{phase:'rejected'},getBoundingClientRect:()=>({top:100-scrollY})};
  const title={textContent:'Pago en procesamiento'},detail={};
  const window={get scrollY(){return scrollY},visualViewport:{get offsetTop(){return offset}},scrollTo({top}){jumps.push(top);scrollY=top}};
  const doc={hidden:false,activeElement:{matches:()=>editing,blur(){blur++;editing=false}},documentElement:{classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)}},scrollingElement:{scrollHeight:8000,clientHeight:600}};
- const ctx=vm.createContext({window,document:doc,mpEl:id=>({'mp-title':title,'mp-submit-error':err,'mp-submit-error-text':detail}[id]),movimiento:{matches:reduce},mpLookup:'a'.repeat(64),enviando:false,mpCancelling:false,mpRetrying:false,requestAnimationFrame:fn=>{const k=++seq;frames.set(k,fn);return k},cancelAnimationFrame:k=>frames.delete(k),setTimeout:(fn,ms)=>{const k=++seq;timers.set(k,{fn,time:time+ms});return k},clearTimeout:k=>timers.delete(k)});
+ const ctx=vm.createContext({window,document:doc,mpSyncViewportBar:()=>{},mpEl:id=>({'mp-title':title,'mp-submit-error':err,'mp-submit-error-text':detail}[id]),movimiento:{matches:reduce},mpLookup:'a'.repeat(64),enviando:false,mpCancelling:false,mpRetrying:false,requestAnimationFrame:fn=>{const k=++seq;frames.set(k,fn);return k},cancelAnimationFrame:k=>frames.delete(k),setTimeout:(fn,ms)=>{const k=++seq;timers.set(k,{fn,time:time+ms});return k},clearTimeout:k=>timers.delete(k)});
  vm.runInContext(source,ctx);
  function advance(ms){const until=time+ms;while(time<until){time+=16;for(const [k,f] of [...frames]){frames.delete(k);f(time)}for(const [k,t] of [...timers])if(t.time<=time){timers.delete(k);t.fn()}}}
  return {ctx,card,err,title,detail,jumps,classes,advance,setScroll:y=>{scrollY=y},setTop:y=>{top=y},setOffset:y=>{offset=y},setEditing:v=>{editing=v},get blur(){return blur}};
