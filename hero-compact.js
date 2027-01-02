@@ -391,13 +391,36 @@ function gestureFixUI(html) {
   transform:translateX(-50%) translateY(calc((1 - var(--dock-open,1)) * 6px)) scaleX(calc(.82 + .18 * var(--dock-open,1)))!important;
   transform-origin:center bottom!important;transition:none!important;translate:none!important;
  }
-  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav::before{
-  inset:0!important;transform-origin:center center!important;
-  transform:scaleY(calc(.60 + .40 * var(--dock-open,1)))!important;
+ /* Shape the glass at its current height instead of scaling a pill
+    vertically: the end caps stay round throughout the scroll animation. */
+ :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav{
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  }
-  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav .santino-drop{
-  top:3px!important;bottom:3px!important;transform-origin:center center!important;
-  scale:1 calc(.60 + .40 * var(--dock-open,1))!important;transition:none!important;
+ :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav::before{
+  inset:calc(13px * (1 - var(--dock-open,1))) 0!important;
+  transform:none!important;translate:none!important;scale:none!important;
+  border-radius:calc(32px - 9px * (1 - var(--dock-open,1))) / calc(32px - 13px * (1 - var(--dock-open,1)))!important;
+  border:1px solid #ffffffbf!important;
+  background:linear-gradient(155deg,rgba(247,251,244,.68),rgba(213,225,210,.52))!important;
+  -webkit-backdrop-filter:blur(20px) saturate(145%) brightness(1.10)!important;
+  backdrop-filter:blur(20px) saturate(145%) brightness(1.10)!important;
+  box-shadow:0 5px 18px #141c1224,inset 0 1px 1px #ffffffb0!important;
+ }
+ html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav::before{
+  background:#252b20!important;border-color:#748264!important;
+ }
+ :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav .santino-drop{
+  top:calc(3px + 13px * (1 - var(--dock-open,1)))!important;
+  bottom:calc(3px + 13px * (1 - var(--dock-open,1)))!important;
+  border-radius:calc(29px - 9px * (1 - var(--dock-open,1))) / calc(29px - 13px * (1 - var(--dock-open,1)))!important;
+  scale:none!important;transform-origin:center center!important;transition:none!important;
+ }
+ @media(prefers-reduced-transparency:reduce){
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav::before{
+   background:#e4eae7!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  }
+  html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav::before{background:#252b20!important}
  }
   :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a{
   position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
