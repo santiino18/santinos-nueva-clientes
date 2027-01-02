@@ -84,7 +84,121 @@ export function compactHeroUI(html) {
       pointer-events:none;
     }
   </style>`;
-  return page.replace("</head>",()=>seam+"</head>");
+  const bookingDock=`<style id="santino-booking-dock">
+    /* The booking summary sits above the existing navigation, not over it.
+       The navigation measurement already includes the safe area and gap. */
+    body.santino-liquid #barra-inferior,
+    body.santino-browser-dock #barra-inferior {
+      box-sizing:border-box!important;
+      left:0!important;right:0!important;margin:0 auto!important;
+      width:calc(100% - 24px)!important;max-width:520px!important;
+      min-height:0!important;height:auto!important;
+      padding:10px 12px 10px 16px!important;gap:10px!important;
+      border:1px solid rgba(255,255,255,.86)!important;border-radius:22px!important;
+      background:linear-gradient(145deg,rgba(244,246,242,.95),rgba(225,231,223,.94))!important;
+      -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
+      backdrop-filter:blur(18px) saturate(135%)!important;
+      box-shadow:0 7px 24px rgba(24,32,19,.19),inset 0 1px 1px white!important;
+      transform:none!important;align-items:center!important;
+    }
+    body.santino-liquid #barra-inferior {bottom:var(--liquid-nav-height,82px)!important}
+    body.santino-browser-dock #barra-inferior {bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important}
+    body.santino-liquid #barra-inferior .bar-summary,
+    body.santino-browser-dock #barra-inferior .bar-summary {min-width:0;flex:1 1 0%}
+    body.santino-liquid #barra-inferior .bar-summary-top,
+    body.santino-browser-dock #barra-inferior .bar-summary-top {
+      display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;
+      gap:1px 7px!important;white-space:normal!important;overflow:visible!important;
+    }
+    body.santino-liquid #barra-inferior .bar-service-name,
+    body.santino-browser-dock #barra-inferior .bar-service-name {
+      font-family:var(--font-serif,Georgia,serif)!important;font-size:1.22rem!important;
+      font-weight:600!important;line-height:1.18!important;white-space:normal!important;
+      overflow:visible!important;text-overflow:clip!important;
+    }
+    body.santino-liquid #barra-inferior .bar-service-price,
+    body.santino-browser-dock #barra-inferior .bar-service-price {
+      font-size:.94rem!important;font-weight:800!important;line-height:1.2!important;
+      color:var(--gold-price,#365600)!important;white-space:nowrap!important;
+      -webkit-text-fill-color:currentColor!important;background:none!important;
+    }
+    body.santino-liquid #barra-inferior .bar-summary-bottom,
+    body.santino-browser-dock #barra-inferior .bar-summary-bottom {
+      display:flex!important;align-items:center;gap:5px;margin-top:4px!important;
+      max-height:none!important;opacity:1!important;overflow:visible!important;
+      white-space:normal!important;font-size:.78rem!important;font-weight:600!important;
+      line-height:1.25!important;letter-spacing:0!important;
+    }
+    #barra-inferior .bar-summary-bottom::before {
+      content:"";width:14px;height:14px;flex:0 0 14px;background:currentColor;
+      -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M7 2v6m10-6v6M3 10h18'/%3E%3C/svg%3E") center/contain no-repeat;
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='3'/%3E%3Cpath d='M7 2v6m10-6v6M3 10h18'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    body.santino-liquid #barra-inferior #btn-reservar,
+    body.santino-browser-dock #barra-inferior #btn-reservar {
+      min-height:46px!important;padding:0 13px!important;gap:6px!important;
+      border:1.5px solid #365600!important;border-radius:15px!important;
+      background-color:#c0fe34!important;background-image:none!important;color:#182013!important;
+      font-size:.9rem!important;font-weight:800!important;white-space:nowrap;
+    }
+    #barra-inferior #btn-reservar>svg{display:none!important}
+    #barra-inferior #btn-reservar::before{
+      content:"";width:17px;height:17px;flex:0 0 17px;background:currentColor;
+      -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+      mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+    }
+    body.santino-liquid.santino-dense #barra-inferior,
+    body.santino-browser-dock.santino-dense #barra-inferior {
+      padding:6px 12px 6px 16px!important;min-height:0!important;
+    }
+    body.santino-liquid.santino-dense #barra-inferior .bar-summary-bottom,
+    body.santino-browser-dock.santino-dense #barra-inferior .bar-summary-bottom {
+      display:flex!important;align-items:center!important;
+    }
+    body.santino-liquid.santino-dense #barra-inferior .bar-service-name,
+    body.santino-browser-dock.santino-dense #barra-inferior .bar-service-name {
+      font-size:1.12rem!important;
+    }
+    body:is(.santino-liquid,.santino-browser-dock) #barra-inferior #btn-reservar {
+      text-transform:none!important;letter-spacing:0!important;
+    }
+    body.santino-liquid.santino-has-selection .santino-pane {
+      padding-bottom:calc(var(--liquid-bar-height,72px) + var(--liquid-nav-height,82px) + 16px)!important;
+    }
+    html[data-santino-theme="dark"] body:is(.santino-liquid,.santino-browser-dock) #barra-inferior{
+      background:rgba(37,43,32,.96)!important;border-color:#748264!important;color:#f5f5ee!important
+    }
+    html[data-santino-theme="dark"] #barra-inferior .bar-service-price{color:#c0fe34!important}
+    @media(max-width:360px){
+      body.santino-liquid #barra-inferior,body.santino-browser-dock #barra-inferior{padding:8px 9px 8px 12px!important;gap:7px!important}
+      #barra-inferior .bar-service-name{font-size:1.05rem!important}
+      #barra-inferior .bar-service-price{font-size:.8rem!important}
+      body.santino-liquid #barra-inferior #btn-reservar,body.santino-browser-dock #barra-inferior #btn-reservar{padding:0 9px!important;font-size:.82rem!important}
+    }
+    @media(prefers-reduced-transparency:reduce){
+      body:is(.santino-liquid,.santino-browser-dock) #barra-inferior{background:#e5e8e2!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+      body.santino-liquid.santino-dense #barra-inferior,
+    body.santino-browser-dock.santino-dense #barra-inferior {
+      padding:6px 12px 6px 16px!important;min-height:0!important;
+    }
+    body.santino-liquid.santino-dense #barra-inferior .bar-summary-bottom,
+    body.santino-browser-dock.santino-dense #barra-inferior .bar-summary-bottom {
+      display:flex!important;align-items:center!important;
+    }
+    body.santino-liquid.santino-dense #barra-inferior .bar-service-name,
+    body.santino-browser-dock.santino-dense #barra-inferior .bar-service-name {
+      font-size:1.12rem!important;
+    }
+    body:is(.santino-liquid,.santino-browser-dock) #barra-inferior #btn-reservar {
+      text-transform:none!important;letter-spacing:0!important;
+    }
+    body.santino-liquid.santino-has-selection .santino-pane {
+      padding-bottom:calc(var(--liquid-bar-height,72px) + var(--liquid-nav-height,82px) + 16px)!important;
+    }
+    html[data-santino-theme="dark"] body:is(.santino-liquid,.santino-browser-dock) #barra-inferior{background:#252b20!important}
+    }
+  </style>`;
+  return page.replace("</head>",()=>seam+bookingDock+"</head>");
 }
 
 const applyClientLiquid=(()=>{
