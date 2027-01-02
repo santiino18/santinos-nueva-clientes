@@ -41,7 +41,7 @@ export default {fetch(req,env){
     return Response.json({error:"Esta función no está disponible."},{status:404,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
   const path=new URL(req.url).pathname;
   if((req.method==="GET"||req.method==="HEAD")&&(path==="/"||path==="/clientes")){
-    compactCustomerPage ||= compactHeroUI(customerPage);
+    compactCustomerPage ||= compactHeroUI(optionsDesignUI(customerPage));
     return serve(req,env,"client",compactCustomerPage);
   }
   return serve(req,env,"client",customerPage);
@@ -129,4 +129,65 @@ export function phoneLinksUI(page){
  ' .santino-phone-link:focus-visible,a[href^="tel:"]:focus-visible{outline:2px solid currentColor;outline-offset:3px}'+
  ' </style>';
  return linked.replace(/<\/head>/i,()=>css+"</head>");
+}
+
+// Customer options presentation, preserving the existing option handlers.
+// Presentation only: keep the existing dialog, option keys and private panels.
+function optionsDesignUI(html) {
+ if(typeof html!=="string"||!html.includes('id="santino-options"')||html.includes('id="santino-options-design"'))return html;
+ const star='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.55 4.43 1.07 6.27L12 17.14l-5.62 2.96 1.07-6.27L2.9 9.4l6.3-.9z"/></svg>';
+ const calendar='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M7.5 3.5v4m9-4v4M3.5 10h17m-12 4h3"/></svg>';
+ const arrow='<svg class="so-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>';
+ const close='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+ const card=(key,icon,title,sub)=>'<button type="button" data-option="'+key+'" aria-pressed="false"><span class="so-icon">'+icon+'</span><span class="so-copy"><strong>'+title+'</strong><small>'+sub+'</small></span>'+arrow+'</button>';
+ const head='<div class="so-head"><div class="so-brand"><img src="/assets/logo.jpg" alt="" width="46" height="46"><div><span class="so-kicker">SANTINO’S · CLIENTES</span><strong id="santino-options-title">Opciones</strong></div></div><button type="button" id="santino-options-close" aria-label="Cerrar opciones">'+close+'</button></div>';
+ let out=html.replace(/<div class="so-head"><strong id="santino-options-title">Opciones<\/strong><button type="button" id="santino-options-close"[^>]*>[\s\S]*?<\/button><\/div>/,()=>head);
+ out=out.replace(/<nav aria-label="Opciones de clientes">[\s\S]*?<\/nav>/,()=>'<nav aria-label="Opciones de clientes"><span class="so-label">Accesos rápidos</span>'+card("opiniones",star,"Opiniones","Experiencias de clientes")+card("reservas",calendar,"Mis reservas","Tus turnos guardados")+'</nav>');
+ out=out.replace('<dialog id="santino-options" aria-labelledby="santino-options-title">','<dialog id="santino-options" aria-labelledby="santino-options-title" tabindex="-1" autofocus>');
+ const style=`<style id="santino-options-design">
+ #santino-options{
+  --so-bg:#e8ecec;--so-card:#f4f6f5;--so-ink:#182013;--so-muted:#505c50;
+  --so-line:#c5ceca;--so-accent:#c0fe34;--so-tile:#e2edcf;
+  position:fixed!important;inset:auto max(12px,env(safe-area-inset-right,0px)) auto auto!important;
+  top:50%!important;transform:translateY(-50%);margin:0!important;
+  width:min(402px,calc(100vw - 24px))!important;height:auto!important;
+  max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
+  padding:20px!important;border:1px solid var(--so-line)!important;border-radius:24px!important;
+  background:linear-gradient(145deg,var(--so-card),var(--so-bg) 65%)!important;color:var(--so-ink)!important;
+  box-shadow:0 18px 55px #10180e38,inset 0 1px 0 #ffffffa0!important;
+  font-family:var(--font-sans,system-ui,sans-serif)!important;overscroll-behavior:contain;
+ }
+ html[data-santino-theme="dark"] #santino-options{
+  --so-bg:#191e16;--so-card:#252d20;--so-ink:#f4f5ee;--so-muted:#b7c1b0;
+  --so-line:#414e38;--so-tile:#303e24;
+ }
+ #santino-options::backdrop{background:#10150e75;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+ #santino-options:focus{outline:none}
+ #santino-options .so-head{display:flex!important;justify-content:space-between;align-items:center;gap:10px;margin:0 0 18px!important;padding-bottom:17px;border-bottom:1px solid var(--so-line)}
+ #santino-options .so-brand{display:flex;align-items:center;gap:11px;min-width:0}
+ #santino-options .so-brand img{width:46px;height:46px;object-fit:cover;border-radius:13px;border:1px solid var(--so-line)}
+ #santino-options .so-kicker,#santino-options .so-label{display:block;color:var(--so-muted);font:700 10px/1.3 var(--font-sans,system-ui);letter-spacing:.13em;text-transform:uppercase}
+ #santino-options #santino-options-title{display:block;font:700 25px/1.12 var(--font-sans,system-ui);letter-spacing:-.035em;color:var(--so-ink);margin-top:3px}
+ #santino-options #santino-options-close{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border:1px solid var(--so-line);border-radius:50%;background:var(--so-card);color:var(--so-ink);flex:none}
+ #santino-options svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ #santino-options nav[aria-label="Opciones de clientes"]{display:grid;gap:9px}
+ #santino-options .so-label{margin:0 0 2px 2px}
+ #santino-options nav[aria-label="Opciones de clientes"] button{
+  display:flex;align-items:center;gap:11px;text-align:left;min-height:68px;padding:10px!important;
+  border-radius:15px!important;border:1px solid var(--so-line)!important;background:var(--so-card)!important;color:var(--so-ink)!important;
+  font-family:var(--font-sans,system-ui,sans-serif)!important;box-shadow:0 2px 5px #1720130b;
+  transition:background .18s,border-color .18s,box-shadow .18s;
+ }
+ #santino-options .so-icon{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:12px;background:var(--so-tile);color:var(--so-ink)}
+ #santino-options .so-copy{display:grid;gap:3px;flex:1;min-width:0}
+ #santino-options .so-copy strong{font-size:16px;line-height:1.2;font-weight:700}
+ #santino-options .so-copy small{font-size:13px;line-height:1.3;font-weight:500;color:var(--so-muted)}
+ #santino-options .so-arrow{width:17px;height:17px;flex:none;color:var(--so-muted)}
+ #santino-options nav button[aria-pressed="true"]{border-color:#89aa36!important;box-shadow:0 0 0 1px #89aa36!important}
+ #santino-options nav button[aria-pressed="true"] .so-icon{background:var(--so-accent);color:#182013}
+ #santino-options button:focus-visible{outline:2px solid #729629!important;outline-offset:2px}
+ #santino-options [data-panel]{margin-top:16px}
+ @media(prefers-reduced-motion:reduce){#santino-options button{transition:none!important}}
+ </style>`;
+ return out.replace("</head>",()=>style+"</head>");
 }
