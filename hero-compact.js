@@ -115,7 +115,7 @@ function glassClientUI(html){
         .replace(/<script id="santino-liquid-script">[\s\S]*?<\/script>/g,"");
  out=out.replace("</head>",()=>'<style id="santino-glass-v2-style">'+glassClientCSS+'</style></head>');
  const end=out.lastIndexOf("</body>");
-  return iphoneStandaloneUI(smoothDockUI(out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end)));
+  return gestureFixUI(iphoneStandaloneUI(smoothDockUI(out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end))));
 }
 
 // Smooth, reversible glass dock. Keep the page geometry stable during motion.
@@ -284,4 +284,149 @@ function iphoneStandaloneUI(html) {
   }
   </style>`;
   return html.replace("</head>",()=>mode+css+"</head>");
+}
+
+// Keep the compact navigation glass and its icons on the same center line.
+// One gesture owner per surface. Touch uses native touch events on iOS;
+// mouse and pen use Pointer Events. Vertical scrolling remains native.
+function gestureFixUI(html) {
+ if(typeof html!=="string"||html.includes('id="santino-gesture-fix"'))return html;
+ const re=/<script id="santino-glass-v2-script">([\s\S]*?)<\/script>/;
+ const match=html.match(re);if(!match)return html;
+ let js=match[1];
+ const n1=js.indexOf('let pressed=null, navDrag=null, navSuppress=0;');
+ const n2=js.indexOf('// Existing links and booking buttons',n1);
+ const m1=js.indexOf('main.addEventListener("pointerdown"',n2);
+ const m2=js.indexOf('main.addEventListener("click"',m1);
+ if(n1<0||n2<0||m1<0||m2<0)return html;
+ const controls=`let pressed=null,navSuppress=0;
+ function installSwipe(surface,isNav){
+  let state=null;
+  const now=()=>performance.now();
+  function start(x,y,id,target){
+   if(state||(!isNav&&nestedHorizontal(target)))return;
+   if(isNav&&!target.closest?.("a[data-section]"))return;
+   if(isNav)navSuppress=0;else suppressUntil=0;
+   state={id,x,y,target,mode:"pending",lastX:x,lastT:now(),v:0};
+  }
+  function move(x,y,event){
+   const d=state;if(!d)return;
+   if(event.type==="touchmove"&&!event.cancelable){end(true);return;}
+   const dx=x-d.x,dy=y-d.y;
+   if(d.mode==="pending"){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+    if(Math.abs(dy)>Math.abs(dx)*.9){state=null;return;}
+    d.mode="x";stop();d.p=position;d.base=clamp(Math.round(position),0,3);
+    if(isNav){pressed=d.target.closest("a[data-section]");pressed?.classList.add("is-pressed");}
+    document.body.classList.add("santino-swiping");
+   }
+   if(event.cancelable)event.preventDefault();
+   const width=Math.max(1,isNav?surface.clientWidth/4:surface.clientWidth);
+   const sign=isNav?1:-1,raw=d.p+sign*dx/width;
+   const lo=Math.max(0,d.base-1),hi=Math.min(3,d.base+1);
+   const bound=clamp(raw,lo,hi),extra=raw-bound;
+   position=bound+Math.sign(extra)*.14*(1-Math.exp(-Math.abs(extra)*2));
+   const t=now(),dt=Math.max(8,t-d.lastT),v=sign*(x-d.lastX)/width*1000/dt;
+   d.v=d.v*.45+clamp(v,-8,8)*.55;velocity=d.v;d.lastX=x;d.lastT=t;
+   paint();
+  }
+  function end(cancel=false){
+   const d=state;if(!d)return;state=null;
+   document.body.classList.remove("santino-swiping");
+   if(pressed){pressed.classList.remove("is-pressed");pressed=null;}
+   if(d.mode!=="x")return;
+   if(isNav)navSuppress=now()+300;else suppressUntil=now()+300;
+   const v=now()-d.lastT>100?0:d.v,delta=position-d.base;
+   let next=d.base;
+   if(!cancel&&(Math.abs(delta)>.16||Math.abs(v)>.55)){
+    const direction=Math.abs(delta)>.08?Math.sign(delta):Math.sign(v);
+    next=clamp(d.base+direction,0,3);
+   }
+   settle(next,cancel?0:v);
+  }
+  surface.addEventListener("touchstart",e=>{
+   if(e.touches.length!==1){end(true);return;}
+   const t=e.changedTouches[0];start(t.clientX,t.clientY,t.identifier,e.target);
+  },{passive:true});
+  surface.addEventListener("touchmove",e=>{
+   if(!state)return;
+   const t=Array.from(e.touches).find(t=>t.identifier===state.id);
+   if(t)move(t.clientX,t.clientY,e);
+  },{passive:false});
+  surface.addEventListener("touchend",e=>{
+   if(state&&Array.from(e.changedTouches).some(t=>t.identifier===state.id))end();
+  },{passive:true});
+  surface.addEventListener("touchcancel",()=>end(true),{passive:true});
+  surface.addEventListener("pointerdown",e=>{
+   if(e.pointerType==="touch"||!e.isPrimary||e.button!==0)return;
+   start(e.clientX,e.clientY,e.pointerId,e.target);
+  });
+  window.addEventListener("pointermove",e=>{
+   if(e.pointerType==="touch"||!state||e.pointerId!==state.id)return;
+   move(e.clientX,e.clientY,e);
+  },{passive:false});
+  window.addEventListener("pointerup",e=>{if(e.pointerType!=="touch"&&state?.id===e.pointerId)end();});
+  window.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch"&&state?.id===e.pointerId)end(true);});
+  window.addEventListener("blur",()=>end(true));
+ }
+ installSwipe(nav,true);
+ nav.addEventListener("click",e=>{
+  if(performance.now()<navSuppress){e.preventDefault();e.stopImmediatePropagation();return;}
+  const a=e.target.closest("a[data-section]");if(!a)return;
+  e.preventDefault();go(ids.indexOf(a.dataset.section));
+ });
+ `;
+ js=js.slice(0,n1)+controls+js.slice(n2);
+ const start=js.indexOf('main.addEventListener("pointerdown"'),end=js.indexOf('main.addEventListener("click"',start);
+ if(start<0||end<0)return html;
+ js=js.slice(0,start)+'installSwipe(main,false);\n  '+js.slice(end);
+ const css=`<style id="santino-gesture-fix">
+ body.santino-liquid .santino-viewport,body.santino-liquid .santino-pane,
+ body.santino-liquid .santino-liquid-nav{touch-action:pan-y!important}
+ body.santino-liquid.santino-swiping{user-select:none;-webkit-user-select:none}
+ /* Keep the hit area stable; only the glass and contents move. */
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav{
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+  transform:translateX(-50%) translateY(calc((1 - var(--dock-open,1)) * 6px))!important;
+  transform-origin:center bottom!important;transition:none!important;translate:none!important;
+ }
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav::before{
+  inset:0!important;transform-origin:center center!important;
+  transform:scaleY(calc(.60 + .40 * var(--dock-open,1)))!important;
+ }
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav .santino-drop{
+  top:3px!important;bottom:3px!important;transform-origin:center center!important;
+  scale:1 calc(.60 + .40 * var(--dock-open,1))!important;transition:none!important;
+ }
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a{
+  position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ }
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a svg{
+  position:absolute!important;left:50%!important;top:calc(50% - 10px * var(--dock-open,1))!important;
+  width:21px!important;height:21px!important;opacity:1!important;
+  transform:translate(-50%,-50%) scale(var(--liquid-mag,1))!important;
+ }
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a span,
+  :is(html.santino-iphone-standalone,html) body.santino-liquid.santino-dense .santino-liquid-nav a span{
+  position:absolute!important;left:50%!important;top:calc(50% + 4px + 7px * var(--dock-open,1))!important;
+  width:auto!important;height:auto!important;white-space:nowrap!important;clip:auto!important;clip-path:none!important;
+  opacity:clamp(0,calc((var(--dock-open,1) - .18) * 1.22),1)!important;
+  transform:translateX(-50%) scale(var(--liquid-mag,1))!important;transition:none!important;
+  pointer-events:none!important;
+ }
+ body.santino-liquid #barra-inferior,body.santino-browser-dock #barra-inferior{
+  padding-top:10px!important;padding-bottom:10px!important;
+  transform:scale(calc(.985 + .015 * var(--dock-open,1)));transform-origin:center bottom;
+ }
+ body.santino-liquid.santino-dense #barra-inferior .bar-summary-bottom,
+ body.santino-browser-dock.santino-dense #barra-inferior .bar-summary-bottom{
+  display:block!important;max-height:none!important;opacity:1!important;overflow:visible!important;
+ }
+ @media(prefers-reduced-motion:reduce){
+  html body.santino-liquid .santino-liquid-nav{transform:translateX(-50%)!important}
+  body.santino-liquid #barra-inferior,body.santino-browser-dock #barra-inferior{transform:none!important}
+ }
+ </style>`;
+ const out=html.replace(re,()=>'<script id="santino-glass-v2-script">'+js+'</script>');
+ return out.replace('</head>',()=>css+'</head>');
 }
