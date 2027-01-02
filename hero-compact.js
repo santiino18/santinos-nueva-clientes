@@ -115,5 +115,84 @@ function glassClientUI(html){
         .replace(/<script id="santino-liquid-script">[\s\S]*?<\/script>/g,"");
  out=out.replace("</head>",()=>'<style id="santino-glass-v2-style">'+glassClientCSS+'</style></head>');
  const end=out.lastIndexOf("</body>");
- return out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end);
+  return smoothDockUI(out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end));
+}
+
+// Smooth, reversible glass dock. Keep the page geometry stable during motion.
+function smoothDockUI(html){
+ function dockMotion(el,reduce,mirror){
+  let x=1,to=1,v=0,frame=0,last=0;
+  function draw(){
+   const value=String(Math.max(0,Math.min(1,x)));
+   el.style.setProperty('--dock-open',value);
+   if(mirror)mirror.style.setProperty('--dock-open',value);
+   document.body.classList.toggle('santino-dense',to===0);
+  }
+  function tick(now){
+   let dt=Math.min(.032,Math.max(.001,(now-last)/1000));last=now;
+   while(dt>0){const h=Math.min(dt,.008);v+=(240*(to-x)-29*v)*h;x+=v*h;dt-=h;}
+   if((x<=0&&to===0&&v<0)||(x>=1&&to===1&&v>0)||(Math.abs(to-x)<.001&&Math.abs(v)<.015)){
+    x=to;v=0;frame=0;draw();return;
+   }
+   draw();frame=requestAnimationFrame(tick);
+  }
+  return {get target(){return to;},set(n){
+   if(n===to)return;to=n;
+   if(reduce.matches){cancelAnimationFrame(frame);frame=0;x=to;v=0;draw();return;}
+   draw();if(!frame){last=performance.now();frame=requestAnimationFrame(tick);}
+  }};
+ }
+ function dockWatch(scroller,getY,motion,active=()=>true){
+  const small=matchMedia('(max-width:760px)');
+  let y=getY(),low=y,high=y,speed=0,t=performance.now();
+  function reset(){y=getY();low=high=y;speed=0;t=performance.now();if(y<12||!small.matches)motion.set(1);}
+  scroller.addEventListener('scroll',()=>{
+   if(!active())return;
+   const next=getY(),now=performance.now(),dy=next-y,dt=Math.max(8,Math.min(80,now-t));
+   speed=speed*.55+Math.abs(dy)/dt*.45;y=next;t=now;
+   if(!small.matches||y<8){motion.set(1);low=high=y;return;}
+   const threshold=Math.max(7,Math.min(19,19-speed*10));
+   if(motion.target===1){low=Math.min(low,y);if(y-low>=threshold){motion.set(0);low=high=y;}}
+   else{high=Math.max(high,y);if(high-y>=threshold){motion.set(1);low=high=y;}}
+  },{passive:true});
+  return {reset};
+ }
+ function installBrowserDock(){
+  document.body.classList.add('santino-browser-dock');
+  document.querySelectorAll('nav.app-nav').forEach(n=>n.remove());
+  let chosen=false;
+  const motion=dockMotion(document.body,matchMedia('(prefers-reduced-motion: reduce)'));
+  function choose(){if(chosen)return;chosen=true;document.body.classList.add('santino-has-selection');}
+  document.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest?.('[data-pick-service],.service-choice,[data-about-service]'))choose();},true);
+  document.addEventListener('change',e=>{if(e.isTrusted&&e.target.matches?.('.service-choice'))choose();},true);
+  dockWatch(window,()=>Math.max(0,window.scrollY),motion);
+ }
+ let js=glassClientJS;
+ const a=js.indexOf('function installBrowserDock()'),b=js.indexOf('function installLiquidNavigation()');
+ if(a<0||b<a)return html;
+ js=js.slice(0,a)+installBrowserDock.toString().replaceAll('dockMotion(','makeDockMotion(').replaceAll('dockWatch(','watchDock(')+'\n'+js.slice(b);
+ const c=js.indexOf('  // Scroll controls only'),d=js.indexOf('  const up=document.getElementById("arriba");\n  if(up)',c);
+ if(c<0||d<c)return html;
+ const installed="  const motion=makeDockMotion(nav,reduce,document.body);\n"+
+  "  const watchers=panes.map(p=>watchDock(p,()=>Math.max(0,p.scrollTop),motion,()=>p===panes[active]));\n"+
+  "  document.addEventListener('santino-pane-change',()=>watchers[active]?.reset());\n"+
+  "  for(const p of panes)p.addEventListener('scroll',()=>{if(p!==panes[active])return;const progress=document.getElementById('progreso'),up=document.getElementById('arriba'),max=p.scrollHeight-p.clientHeight;if(progress)progress.style.transform='scaleX('+(max>0?p.scrollTop/max:0)+')';up?.classList.toggle('ver',p.scrollTop>500);},{passive:true});\n";
+ js=js.slice(0,c)+installed+js.slice(d);
+ js=dockMotion.toString().replace('dockMotion','makeDockMotion')+'\n'+dockWatch.toString().replace('dockWatch','watchDock')+'\n'+js;
+ const css=[
+ 'body.santino-liquid .santino-liquid-nav{height:64px!important;padding:3px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}',
+ 'body.santino-liquid .santino-liquid-nav::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:999px;border:1px solid #ffffffbf;background:linear-gradient(155deg,#f7fbf494,#d5e1d26b);-webkit-backdrop-filter:blur(20px) saturate(145%) brightness(1.1);backdrop-filter:blur(20px) saturate(145%) brightness(1.1);box-shadow:0 5px 18px #141c1224,inset 0 1px 1px #ffffffb0;transform-origin:bottom center;transform:scaleY(calc(.71875 + .28125 * var(--dock-open,1)))}',
+ 'body.santino-liquid .santino-liquid-nav .santino-drop{top:calc(3px + 18px * (1 - var(--dock-open,1)))!important;bottom:3px!important}',
+ 'body.santino-liquid .santino-liquid-nav a svg{top:calc(50% - 9px + 2px * var(--dock-open,1))!important;transform:translate(-50%,-50%) scale(var(--liquid-mag,1))!important}',
+ 'body.santino-liquid .santino-liquid-nav a span,body.santino-liquid.santino-dense .santino-liquid-nav a span{width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;opacity:var(--dock-open,1);transform:translateY(calc(5px * (1 - var(--dock-open,1)))) scale(var(--liquid-mag,1))!important}',
+ 'html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav::before{background:#252b20;border-color:#748264}',
+ '@media(max-width:760px){body.santino-liquid.santino-dense .santino-liquid-nav{height:64px!important;padding:3px 0!important}body.santino-liquid #barra-inferior,body.santino-browser-dock #barra-inferior{padding-top:calc(4px + 6px * var(--dock-open,1))!important;padding-bottom:calc(4px + 6px * var(--dock-open,1))!important}body.santino-liquid.santino-dense #barra-inferior .bar-summary-bottom,body.santino-browser-dock.santino-dense #barra-inferior .bar-summary-bottom{display:block!important;max-height:calc(26px * var(--dock-open,1));opacity:var(--dock-open,1);overflow:hidden}}',
+ 'body.santino-has-selection #barra-inferior{animation:dockEnter .42s cubic-bezier(.16,1,.3,1) both}@keyframes dockEnter{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}',
+ 'body.santino-liquid.is-keyboard-cramped .santino-liquid-nav,body.santino-liquid.santino-typing .santino-liquid-nav,body.santino-liquid.is-viewing-mp .santino-liquid-nav{display:grid!important;visibility:hidden;opacity:0;translate:0 12px;pointer-events:none;transition:opacity .22s ease,translate .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s!important}',
+ 'body.santino-liquid .santino-liquid-nav{transition:opacity .22s ease,translate .3s cubic-bezier(.2,.8,.2,1),visibility 0s!important}',
+ '@media(prefers-reduced-transparency:reduce){body.santino-liquid .santino-liquid-nav::before{background:#e4eae7;-webkit-backdrop-filter:none;backdrop-filter:none}}',
+ '@media(prefers-reduced-motion:reduce){body.santino-has-selection #barra-inferior{animation:none!important}body.santino-liquid .santino-liquid-nav{transition:none!important}}'
+ ].join('\n');
+ return html.replace(/<script id="santino-glass-v2-script">[\s\S]*?<\/script>/,()=>'<script id="santino-glass-v2-script">'+js+'</script>')
+  .replace('</head>',()=>'<style id="santino-smooth-dock">'+css+'</style></head>');
 }
