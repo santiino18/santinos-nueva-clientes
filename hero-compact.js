@@ -321,7 +321,7 @@ function gestureFixUI(html) {
     document.body.classList.add("santino-swiping");
    }
    if(event.cancelable)event.preventDefault();
-   const width=Math.max(1,isNav?surface.clientWidth/4:surface.clientWidth);
+   const width=Math.max(1,isNav?surface.getBoundingClientRect().width/4:surface.clientWidth);
    const sign=isNav?1:-1,raw=d.p+sign*dx/width;
    const lo=Math.max(0,d.base-1),hi=Math.min(3,d.base+1);
    const bound=clamp(raw,lo,hi),extra=raw-bound;
@@ -384,10 +384,11 @@ function gestureFixUI(html) {
  body.santino-liquid .santino-viewport,body.santino-liquid .santino-pane,
  body.santino-liquid .santino-liquid-nav{touch-action:pan-y!important}
  body.santino-liquid.santino-swiping{user-select:none;-webkit-user-select:none}
- /* Keep the hit area stable; only the glass and contents move. */
+ /* The entire dock narrows around its center. Counter-scale glyphs so
+    icons and labels remain crisp while the indicator follows the glass. */
   :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav{
   height:64px!important;min-height:64px!important;max-height:64px!important;
-  transform:translateX(-50%) translateY(calc((1 - var(--dock-open,1)) * 6px))!important;
+  transform:translateX(-50%) translateY(calc((1 - var(--dock-open,1)) * 6px)) scaleX(calc(.82 + .18 * var(--dock-open,1)))!important;
   transform-origin:center bottom!important;transition:none!important;translate:none!important;
  }
   :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav::before{
@@ -404,14 +405,14 @@ function gestureFixUI(html) {
   :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a svg{
   position:absolute!important;left:50%!important;top:calc(50% - 10px * var(--dock-open,1))!important;
   width:21px!important;height:21px!important;opacity:1!important;
-  transform:translate(-50%,-50%) scale(var(--liquid-mag,1))!important;
+  transform:translate(-50%,-50%) scaleX(calc(1 + .22 * (1 - var(--dock-open,1)))) scale(var(--liquid-mag,1))!important;
  }
   :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a span,
   :is(html.santino-iphone-standalone,html) body.santino-liquid.santino-dense .santino-liquid-nav a span{
   position:absolute!important;left:50%!important;top:calc(50% + 4px + 7px * var(--dock-open,1))!important;
   width:auto!important;height:auto!important;white-space:nowrap!important;clip:auto!important;clip-path:none!important;
   opacity:clamp(0,calc((var(--dock-open,1) - .18) * 1.22),1)!important;
-  transform:translateX(-50%) scale(var(--liquid-mag,1))!important;transition:none!important;
+  transform:translateX(-50%) scaleX(calc(1 + .22 * (1 - var(--dock-open,1)))) scale(var(--liquid-mag,1))!important;transition:none!important;
   pointer-events:none!important;
  }
  body.santino-liquid #barra-inferior,body.santino-browser-dock #barra-inferior{
@@ -423,7 +424,7 @@ function gestureFixUI(html) {
   display:block!important;max-height:none!important;opacity:1!important;overflow:visible!important;
  }
  @media(prefers-reduced-motion:reduce){
-  html body.santino-liquid .santino-liquid-nav{transform:translateX(-50%)!important}
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav{transform:translateX(-50%) scaleX(calc(.82 + .18 * var(--dock-open,1)))!important}
   body.santino-liquid #barra-inferior,body.santino-browser-dock #barra-inferior{transform:none!important}
  }
  </style>`;
