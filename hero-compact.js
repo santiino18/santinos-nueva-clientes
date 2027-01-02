@@ -402,24 +402,44 @@ function gestureFixUI(html) {
   transform:none!important;translate:none!important;scale:none!important;
   border-radius:calc(32px - 9px * (1 - var(--dock-open,1))) / calc(32px - 13px * (1 - var(--dock-open,1)))!important;
   border:1px solid #ffffffbf!important;
-  background:linear-gradient(155deg,rgba(247,251,244,.68),rgba(213,225,210,.52))!important;
-  -webkit-backdrop-filter:blur(20px) saturate(145%) brightness(1.10)!important;
-  backdrop-filter:blur(20px) saturate(145%) brightness(1.10)!important;
+  background:linear-gradient(155deg,rgba(247,251,244,.42),rgba(213,225,210,.26))!important;
+  -webkit-backdrop-filter:blur(17px) saturate(145%) brightness(1.06)!important;
+  backdrop-filter:blur(17px) saturate(145%) brightness(1.06)!important;
   box-shadow:0 5px 18px #141c1224,inset 0 1px 1px #ffffffb0!important;
  }
  html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav::before{
-  background:#252b20!important;border-color:#748264!important;
+  background:rgba(37,43,32,.48)!important;border-color:#748264aa!important;
  }
  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav .santino-drop{
   top:calc(3px + 13px * (1 - var(--dock-open,1)))!important;
   bottom:calc(3px + 13px * (1 - var(--dock-open,1)))!important;
   border-radius:calc(29px - 9px * (1 - var(--dock-open,1))) / calc(29px - 13px * (1 - var(--dock-open,1)))!important;
   scale:none!important;transform-origin:center center!important;transition:none!important;
+  background:linear-gradient(155deg,rgba(255,255,255,.30),rgba(192,254,52,.15)),rgba(154,166,147,.10)!important;
+  border-color:rgba(255,255,255,.58)!important;
+  box-shadow:inset 0 1px 1px #ffffff70,0 1px 3px #26390c20!important;
  }
+ html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav .santino-drop{
+  background:linear-gradient(155deg,rgba(192,254,52,.23),rgba(102,125,52,.12))!important;
+  border-color:#a7c26a88!important;
+ }
+ /* Keep dark labels legible over bright and dark photos without
+    making the glass itself opaque. */
+ :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a span{
+  text-shadow:0 1px 2px #ffffffc9,0 0 5px #f7fbf4a6!important;
+ }
+ :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a svg{
+  filter:drop-shadow(0 0 2px #f7fbf4c9);
+ }
+ html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav a span{text-shadow:0 1px 3px #10150b!important}
+ html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav a svg{filter:drop-shadow(0 0 2px #10150b)}
  @media(prefers-reduced-transparency:reduce){
   :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav::before{
    background:#e4eae7!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   }
+  :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav .santino-drop{background:#c8e59b!important;border-color:#789344!important}
+  html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav .santino-drop{background:#435527!important}
+
   html[data-santino-theme="dark"] body.santino-liquid .santino-liquid-nav::before{background:#252b20!important}
  }
   :is(html.santino-iphone-standalone,html) body.santino-liquid .santino-liquid-nav a{
