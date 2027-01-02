@@ -115,7 +115,7 @@ function glassClientUI(html){
         .replace(/<script id="santino-liquid-script">[\s\S]*?<\/script>/g,"");
  out=out.replace("</head>",()=>'<style id="santino-glass-v2-style">'+glassClientCSS+'</style></head>');
  const end=out.lastIndexOf("</body>");
-  return smoothDockUI(out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end));
+  return iphoneStandaloneUI(smoothDockUI(out.slice(0,end)+'<script id="santino-glass-v2-script">'+glassClientJS+'</script>'+out.slice(end)));
 }
 
 // Smooth, reversible glass dock. Keep the page geometry stable during motion.
@@ -211,3 +211,77 @@ smoothDockUI = function(html) {
   if (!out.includes(from)) return out;
   return out.replace(from, () => to).replace('</head>', () => '<style>body.santino-liquid .santino-pane{isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden}</style></head>');
 };
+
+// iPhone installed-app layout, isolated from browser tabs and Android.
+// iPhone home-screen layout only. Safari tabs and Android retain their existing UI.
+function iphoneStandaloneUI(html) {
+  if (typeof html !== "string" || !html.includes("</head>") || html.includes('id="santino-iphone-layout"')) return html;
+  const mode = `<script id="santino-iphone-mode">(()=>{const m=matchMedia("(display-mode: standalone)");const sync=()=>document.documentElement.classList.toggle("santino-iphone-standalone",/iPhone|iPod/i.test(navigator.userAgent)&&(navigator.standalone===true||m.matches));sync();m.addEventListener?.("change",sync);
+  const portal=()=>{if(!document.documentElement.classList.contains("santino-iphone-standalone"))return;
+    for(const id of ["santino-options-open","santino-options"]){const el=document.getElementById(id);if(el&&el.parentElement!==document.body)document.body.append(el);}
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",portal,{once:true});else portal();})();</script>`;
+  const css = `<style id="santino-iphone-layout">
+  html.santino-iphone-standalone{width:100%;overflow-x:hidden}
+  html.santino-iphone-standalone body.santino-liquid{width:100%;margin:0}
+  html.santino-iphone-standalone body.santino-liquid main.santino-viewport{
+    left:0!important;right:0!important;top:env(safe-area-inset-top,0px)!important;
+    bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-pane{
+    padding-left:0!important;padding-right:0!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-pane > :not(.hero){
+    width:auto!important;max-width:none;
+    margin-left:max(18px,env(safe-area-inset-left,0px))!important;
+    margin-right:calc(40px + env(safe-area-inset-right,0px))!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-pane > .hero{
+    width:100%!important;max-width:none!important;margin:0!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .hero .hero-media{
+    width:100%!important;max-width:none!important;margin:0!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .hero .hero-content{
+    width:100%;margin-left:0!important;margin-right:0!important;
+    padding-left:max(18px,env(safe-area-inset-left,0px))!important;
+    padding-right:calc(40px + env(safe-area-inset-right,0px))!important;
+  }
+  html.santino-iphone-standalone #santino-options-open{
+    position:fixed!important;right:env(safe-area-inset-right,0px)!important;left:auto!important;
+    top:50%!important;transform:translateY(-50%)!important;translate:none!important;
+    transition:none!important;animation:none!important;z-index:43;
+    padding:10px 6px!important;max-width:34px;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav{
+    height:64px!important;min-height:64px!important;max-height:64px!important;
+    padding:3px 0!important;box-sizing:border-box!important;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;
+    translate:none!important;transition:none!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav::before{
+    inset:0!important;transform:none!important;translate:none!important;transition:none!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav .santino-drop{
+    top:3px!important;bottom:3px!important;transition:none!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav a{
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:3px!important;min-height:48px!important;
+    height:100%!important;position:relative!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav a svg,
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav a span{
+    position:static!important;inset:auto!important;transform:none!important;translate:none!important;
+    opacity:1!important;clip:auto!important;clip-path:none!important;overflow:visible!important;
+    width:auto!important;height:auto!important;white-space:nowrap!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav a svg{
+    width:21px!important;height:21px!important;flex:none!important;
+  }
+  html.santino-iphone-standalone body.santino-liquid .santino-liquid-nav a span{
+    line-height:1.2!important;
+  }
+  </style>`;
+  return html.replace("</head>",()=>mode+css+"</head>");
+}
